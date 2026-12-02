@@ -168,7 +168,8 @@ svg.i{display:block;flex:none}
   display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border-radius:8px;
   font-size:11.5px;font-weight:600;color:var(--ink2);
 }
-.mapbar button svg.i{width:13px;height:13px;color:var(--muted)}
+.mapbar button svg.i{width:13px;height:13px;color:var(--muted);transition:transform .2s ease}
+.mapsec.big .mapbar button svg.i{transform:rotate(180deg)}
 .mapbar button:active{background:var(--card3)}
 .leaflet-container{font:inherit;background:var(--bg2)}
 .leaflet-popup-content-wrapper{border-radius:14px;box-shadow:0 8px 24px rgba(15,23,42,.18);padding:2px}
@@ -606,6 +607,13 @@ body.popOpen .fab{transform:translateY(90px);opacity:0;pointer-events:none}
 .pickbar.on{display:flex}
 .pickbar .sp{flex:1}
 .pickbar button{padding:7px 12px;border-radius:9px;background:rgba(255,255,255,.14);font-size:12px;font-weight:600}
+
+/* ---------- 넓은 화면: 본문을 한 단으로 ---------- */
+@media (min-width:900px){
+  .listhead,.sortinfo,.day,.wsec{max-width:780px;margin-left:auto;margin-right:auto}
+  .listhead{margin-top:22px}
+  .mapsec{margin-left:22px;margin-right:22px}
+}
 </style>
 </head>
 <body>
@@ -645,7 +653,7 @@ body.popOpen .fab{transform:translateY(90px);opacity:0;pointer-events:none}
       <span class="lg"><i class="sw hold"></i>보류</span>
       <span class="sp"></span>
       <button id="btnMapBig" aria-label="지도 확대">
-        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H4.5A1.5 1.5 0 0 0 3 4.5V9M15 3h4.5A1.5 1.5 0 0 1 21 4.5V9M9 21H4.5A1.5 1.5 0 0 1 3 19.5V15M15 21h4.5a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 9.5 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg>
         <span id="mapBigLab">확대</span>
       </button>
     </div>
