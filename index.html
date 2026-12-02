@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0f1a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오사카 여행">
+<meta name="format-detection" content="telephone=no">
+<title>오사카 여행 · 12/1–12/5</title>
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'">
+<style>
+:root{
+  --bg:#f2f4f7; --card:#ffffff; --card2:#f8fafc; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --blue:#2563eb; --blue-d:#1d4ed8; --blue-s:#e8f0ff;
+  --purple:#7c3aed; --purple-s:#f2ecff;
+  --gray:#94a3b8; --gray-s:#eef1f5;
+  --green:#0f9d58; --red:#e5484d; --amber:#b45309;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 6px 16px rgba(15,23,42,.06);
+  --r:16px; --r2:12px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+  /* 구형 iOS에서도 안전한 반투명 틴트 */
+  --topbg:rgba(242,244,247,.86);
+  --popbg:rgba(255,255,255,.80);
+  --popline:rgba(15,23,42,.09);
+  --grip:rgba(15,23,42,.14);
+  --tint-green:rgba(15,157,88,.14);
+  --tint-green2:rgba(15,157,88,.18);
+  --tint-amber:rgba(180,83,9,.16);
+  --tint-red:rgba(229,72,77,.13);
+  --tint-red2:rgba(229,72,77,.12);
+  --border-blue:rgba(37,99,235,.30);
+  --border-red:rgba(229,72,77,.30);
+  --border-amber:rgba(180,83,9,.28);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0a0f1a; --card:#141c2b; --card2:#101826; --ink:#e8eef9; --muted:#91a0b6; --line:#243044;
+    --blue:#6ea8ff; --blue-d:#4f8ef7; --blue-s:#152238; --purple:#b8a1ff; --purple-s:#221a3a;
+    --gray:#8695a9; --gray-s:#1b2432; --green:#34d399; --red:#ff6b6b; --amber:#fbbf24;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 20px rgba(0,0,0,.35);
+    --topbg:rgba(10,15,26,.86);
+    --popbg:rgba(20,28,43,.80);
+    --popline:rgba(255,255,255,.10);
+    --grip:rgba(255,255,255,.16);
+    --tint-green:rgba(52,211,153,.16);
+    --tint-green2:rgba(52,211,153,.20);
+    --tint-amber:rgba(251,191,36,.16);
+    --tint-red:rgba(255,107,107,.15);
+    --tint-red2:rgba(255,107,107,.14);
+    --border-blue:rgba(110,168,255,.35);
+    --border-red:rgba(255,107,107,.35);
+    --border-amber:rgba(251,191,36,.30);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
+  font-size:15px;line-height:1.45;
+  padding-bottom:calc(96px + var(--safe-b));
+  overscroll-behavior-y:contain;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- header ---------- */
+.top{
+  position:sticky;top:0;z-index:40;
+  padding:calc(8px + var(--safe-t)) 14px 0;
+  background:var(--topbg);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.top-row{display:flex;align-items:center;gap:10px}
+.brand{flex:1;min-width:0}
+.brand h1{font-size:16.5px;font-weight:800;letter-spacing:-.4px;display:flex;align-items:center;gap:6px}
+.brand h1 .dates{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0}
+.sync{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);margin-top:2px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.sync .dot{width:6px;height:6px;border-radius:50%;background:var(--gray);flex:none}
+.sync.ok .dot{background:var(--green)}
+.sync.warn .dot{background:var(--amber)}
+.sync.err .dot{background:var(--red)}
+.ib{width:36px;height:36px;border-radius:11px;background:var(--card);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:16px;box-shadow:var(--shadow);flex:none}
+.ib:active{transform:scale(.94)}
+
+.toolrow{display:flex;gap:6px;margin-top:8px}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:7px 11px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);font-size:12.5px;font-weight:600;box-shadow:var(--shadow);
+  white-space:nowrap;
+}
+.pill:active{transform:scale(.97)}
+.pill.main{border-color:var(--border-blue);color:var(--blue)}
+
+/* ---------- filters ---------- */
+.filters{display:flex;gap:6px;overflow-x:auto;padding:8px 0 9px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600;
+  background:var(--card);border:1px solid var(--line);color:var(--muted);
+  display:inline-flex;align-items:center;gap:4px;
+}
+.chip .n{font-size:10.5px;font-weight:700;opacity:.65}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.today:not(.on){border-color:var(--blue);color:var(--blue)}
+.chip.today:not(.on)::after{content:"오늘";font-size:9px;font-weight:800;background:var(--blue);color:#fff;padding:1px 4px;border-radius:5px;margin-left:2px}
+
+/* ---------- map ---------- */
+.mapsec{position:relative;margin:10px 12px 0}
+.mapcard{border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+#map{height:30vh;min-height:190px;max-height:300px;width:100%;background:var(--card2);transition:height .2s}
+.mapsec.big #map{height:58vh;max-height:none}
+.maperr{padding:26px 18px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
+.mapbar{
+  display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px;
+  border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);
+}
+.mapbar .lg{display:flex;align-items:center;gap:4px}
+.mapbar .sw{width:9px;height:9px;border-radius:50%;display:inline-block}
+.sw.fixed{background:#7c3aed}.sw.place{background:#2563eb}.sw.done{background:#cbd5e1}.sw.hold{background:#94a3b8}
+.mapbar .sp{flex:1}
+.mapbar button{font-size:11.5px;font-weight:700;color:var(--blue);padding:4px 6px}
+.leaflet-container{font:inherit}
+.leaflet-popup-content{font-size:13px;line-height:1.45;margin:10px 12px}
+.leaflet-popup-content b{display:block;margin-bottom:2px}
+.leaflet-popup-content .muted{color:#64748b;font-size:11.5px}
+.leaflet-popup-content a{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#2563eb}
+
+/* ---------- location ---------- */
+.loc{margin:8px 0 0}
+.loc-row{display:flex;gap:6px;align-items:center}
+.loc-btn{
+  flex:1;display:flex;align-items:center;gap:7px;padding:10px 12px;border-radius:var(--r2);
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);font-size:13px;
+  font-weight:600;min-width:0;
+}
+.loc-btn .lab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.loc-btn .lab small{display:block;font-size:10.5px;font-weight:600;color:var(--muted)}
+.loc-btn.on{border-color:var(--border-blue)}
+.basewrap{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.basewrap::-webkit-scrollbar{display:none}
+.base{
+  flex:none;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);
+  font-size:12px;font-weight:600;color:var(--muted);
+}
+.base.on{background:var(--blue-s);border-color:var(--border-blue);color:var(--blue)}
+
+/* ---------- sort / summary ---------- */
+.listhead{display:flex;align-items:center;gap:8px;margin:16px 14px 6px}
+.listhead h2{font-size:14px;font-weight:800;letter-spacing:-.2px}
+.listhead .cnt{font-size:11.5px;color:var(--muted);font-weight:600}
+.listhead .sp{flex:1}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px}
+.seg button{padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.sortinfo{margin:0 14px 4px;font-size:11.5px;color:var(--muted)}
+
+/* ---------- day group ---------- */
+.day{margin:18px 12px 0}
+.day-h{display:flex;align-items:baseline;gap:7px;padding:0 2px 4px}
+.day-h .d{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.day-h .wd{font-size:12px;font-weight:700;color:var(--muted)}
+.day-h .today-tag{font-size:10px;font-weight:800;color:#fff;background:var(--blue);padding:1.5px 5px;border-radius:6px}
+.day-h .sp{flex:1}
+.day-h .hotel{font-size:11.5px;color:var(--muted);font-weight:600;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:11px 12px 10px;margin-bottom:8px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;transition:box-shadow .2s ease;
+}
+.card.hl{box-shadow:0 0 0 2px var(--blue),0 10px 24px rgba(37,99,235,.22)}
+.wrow.hl{box-shadow:0 0 0 2px var(--blue),0 8px 20px rgba(37,99,235,.2)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue)}
+.card.fixed::before{background:var(--purple)}
+.card.done{opacity:.55}
+.card.done::before{background:var(--gray)}
+.card.done .c-title{text-decoration:line-through;text-decoration-thickness:1px}
+.card.hold::before{background:var(--gray)}
+.c-head{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.c-time{font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);
+  background:var(--gray-s);border-radius:6px;padding:1px 5px}
+.badge{font-size:10.5px;font-weight:800;padding:1.5px 6px;border-radius:6px;letter-spacing:-.1px}
+.badge.fixed{background:var(--purple-s);color:var(--purple)}
+.badge.place{background:var(--blue-s);color:var(--blue)}
+.badge.hold{background:var(--gray-s);color:var(--muted)}
+.badge.done{background:var(--tint-green);color:var(--green)}
+.c-head .sp{flex:1}
+.dist{font-size:11px;font-weight:700;color:var(--blue);white-space:nowrap}
+.c-title{font-size:14px;font-weight:650;line-height:1.42;letter-spacing:-.2px;word-break:keep-all;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.c-sub{font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c-place{display:inline-flex;align-items:center;gap:3px;margin-top:5px;font-size:11px;font-weight:700;color:var(--purple)}
+.c-foot{display:flex;align-items:center;gap:5px;margin-top:9px}
+.act{display:inline-flex;align-items:center;gap:4px;padding:6px 9px;border-radius:9px;font-size:11.5px;font-weight:700;
+  border:1px solid var(--line);background:var(--card2);color:var(--muted);white-space:nowrap}
+.act.gmap{background:var(--blue-s);border-color:var(--border-blue);color:var(--blue)}
+.act:active{transform:scale(.96);opacity:.85}
+.c-foot .sp{flex:1}
+.st{width:31px;height:28px;border-radius:8px;border:0;background:var(--gray-s);color:var(--muted);
+  display:grid;place-items:center;font-size:13px;line-height:1;opacity:.9}
+.st:active{transform:scale(.9)}
+.st.on{background:var(--tint-green2);color:var(--green);opacity:1}
+
+/* ---------- wishlist ---------- */
+.wsec{margin:14px 12px 0}
+.wsec-h{display:flex;align-items:center;gap:6px;margin:0 2px 6px}
+.wsec-h .t{font-size:13.5px;font-weight:800}
+.wsec-h .n{font-size:11px;font-weight:700;color:var(--muted);background:var(--gray-s);border-radius:999px;padding:1px 7px}
+.wrow{display:flex;align-items:flex-start;gap:9px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r2);padding:9px 10px;margin-bottom:6px;box-shadow:var(--shadow)}
+.wrow.done{opacity:.5}
+.wrow.done .wt{text-decoration:line-through}
+.wchk{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;
+  font-size:13px;flex:none;margin-top:1px;color:transparent}
+.wrow.done .wchk{background:var(--tint-green);border-color:var(--green);color:var(--green)}
+.wbody{flex:1;min-width:0}
+.wt{font-size:13.5px;font-weight:650;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.ws{font-size:11.5px;color:var(--muted);margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
+.wacts{display:flex;gap:4px;flex:none;margin-top:2px}
+.mini{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;font-size:12px}
+
+/* ---------- empty ---------- */
+.empty{margin:28px 18px;padding:26px 18px;text-align:center;color:var(--muted);font-size:13px;
+  background:var(--card);border:1px dashed var(--line);border-radius:var(--r);line-height:1.65}
+.empty b{display:block;font-size:14px;color:var(--ink);margin-bottom:4px}
+
+/* ---------- fab ---------- */
+.fab{
+  position:fixed;right:16px;bottom:calc(18px + var(--safe-b));z-index:45;
+  display:flex;align-items:center;gap:6px;padding:13px 18px;border-radius:999px;
+  background:var(--blue);color:#fff;font-size:14px;font-weight:800;
+  box-shadow:0 8px 24px rgba(37,99,235,.4);
+}
+.fab:active{transform:scale(.96)}
+
+/* ---------- floating detail card ---------- */
+.pop{
+  position:fixed;z-index:70;left:12px;right:12px;bottom:calc(14px + var(--safe-b));
+  max-width:440px;margin:0 auto;
+  background:var(--popbg);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid var(--popline);
+  border-radius:22px;padding:16px 16px 14px;
+  box-shadow:0 24px 60px rgba(15,23,42,.26),0 2px 10px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.55);
+  display:none;max-height:64vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  animation:popIn .22s cubic-bezier(.2,.85,.3,1);
+}
+@media (prefers-color-scheme:dark){
+  .pop{background:var(--popbg);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+}
+.pop.on{display:block}
+@media (min-width:720px){
+  .pop{left:auto;right:22px;bottom:22px;width:368px;margin:0;max-height:72vh}
+}
+@keyframes popIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.pop::before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:34px;height:4px;border-radius:99px;background:var(--grip)}
+.pop-h{display:flex;align-items:center;gap:6px;margin:6px 0 7px}
+.pop-eye{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:-.1px}
+.pop-x{margin-left:auto;width:26px;height:26px;border-radius:50%;background:var(--gray-s);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.pop-title{font-size:16.5px;font-weight:800;line-height:1.32;letter-spacing:-.35px;margin-bottom:6px;word-break:keep-all;overflow-wrap:anywhere}
+.pop-sub{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 10px;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.pop-status{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:9px;flex-wrap:wrap}
+.stbadge{padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.stbadge.open{background:var(--tint-green);color:var(--green)}
+.stbadge.soon{background:var(--tint-amber);color:var(--amber)}
+.stbadge.closed{background:var(--tint-red);color:var(--red)}
+.stbadge.unk{background:var(--gray-s);color:var(--muted)}
+.pop-rows{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:12.5px;margin-bottom:10px}
+.pop-rows .k{color:var(--muted);font-weight:600}
+.pop-rows .v{font-weight:750;text-align:right;line-height:1.4}
+.pop-note{font-size:10.5px;color:var(--muted);line-height:1.5;margin:-2px 0 11px}
+.pop-acts{display:flex;align-items:center;gap:6px}
+.pb{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 12px;border-radius:12px;
+  font-size:12.5px;font-weight:800;background:var(--gray-s);color:var(--ink);white-space:nowrap}
+.pb.main{background:var(--blue);color:#fff;flex:1}
+.pb:active{transform:scale(.97)}
+.pb.ic{width:36px;height:35px;padding:0;font-size:14px}
+.pb.on{background:var(--tint-green);color:var(--green)}
+
+/* card 상태 줄 */
+.c-meta{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:650;color:var(--muted);margin-top:5px}
+.dotst{width:7px;height:7px;border-radius:50%;flex:none}
+.dotst.open{background:var(--green)}.dotst.soon{background:var(--amber)}
+.dotst.closed{background:var(--red)}.dotst.unk{background:var(--gray)}
+body.popOpen .fab{display:none}
+
+/* ---------- modal ---------- */
+.sheet{position:fixed;inset:0;z-index:80;display:none}
+.sheet.on{display:block}
+.sheet .bd{position:absolute;inset:0;background:rgba(2,6,23,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.sheet .pn{
+  position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:var(--card);border-radius:20px 20px 0 0;padding:8px 0 calc(16px + var(--safe-b));
+  box-shadow:0 -8px 40px rgba(0,0,0,.25);animation:up .22s ease-out;
+}
+@keyframes up{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
+.pn-h{position:sticky;top:0;background:var(--card);display:flex;align-items:center;gap:8px;
+  padding:14px 18px 10px;border-bottom:1px solid var(--line);z-index:2}
+.pn-h h3{font-size:16px;font-weight:800;flex:1;letter-spacing:-.3px}
+.pn-h .x{width:32px;height:32px;border-radius:50%;background:var(--gray-s);display:grid;place-items:center;font-size:14px;color:var(--muted)}
+.pn-b{padding:14px 18px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{
+  width:100%;padding:11px 12px;border-radius:var(--r2);border:1px solid var(--line);
+  background:var(--card2);color:var(--ink);font-size:16px;font-family:inherit;
+  -webkit-appearance:none;appearance:none;
+}
+.field textarea{min-height:64px;resize:vertical}
+.field input:focus,.field select,.field textarea:focus{outline:2px solid var(--border-blue);outline-offset:0}
+.field .hint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+.row2{display:flex;gap:8px}
+.row2>*{flex:1;min-width:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:13px;border-radius:var(--r2);
+  background:var(--blue);color:#fff;font-size:15px;font-weight:800;width:100%}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--tint-red2);color:var(--red);border:1px solid var(--border-red)}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{opacity:.5}
+.card-box{background:var(--card2);border:1px solid var(--line);border-radius:var(--r2);padding:12px;margin-bottom:12px}
+.card-box h4{font-size:13px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.card-box p{font-size:12px;color:var(--muted);line-height:1.6}
+.steps{font-size:12.5px;color:var(--muted);line-height:1.7;padding-left:18px;margin:6px 0 0}
+.steps li{margin-bottom:3px}
+.steps b{color:var(--ink)}
+.code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;line-height:1.5;
+  white-space:pre;overflow:auto;max-height:240px;background:#0f172a;color:#d7e3f4;
+  border-radius:10px;padding:10px;margin-top:8px;-webkit-overflow-scrolling:touch;
+}
+.tiny{font-size:11px;color:var(--muted)}
+.okline{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:9px 11px;border-radius:10px;background:var(--gray-s);color:var(--muted);margin-bottom:10px}
+.okline.good{background:var(--tint-green);color:var(--green)}
+.okline.bad{background:var(--tint-red2);color:var(--red)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}
+.switch .lbl{font-size:13.5px;font-weight:650}
+.switch .lbl small{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,10px);
+  background:#0f172a;color:#fff;font-size:13px;font-weight:600;padding:10px 16px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.22s;z-index:100;max-width:88vw;text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:var(--red)}
+
+.banner{margin:10px 12px 0;padding:10px 12px;border-radius:var(--r2);font-size:12px;line-height:1.55;
+  background:var(--tint-amber);color:var(--amber);border:1px solid var(--border-amber);
+  display:none}
+.banner.on{display:block}
+.pickbar{position:fixed;left:12px;right:12px;bottom:calc(16px + var(--safe-b));z-index:60;display:none;
+  background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:13px;font-weight:700;
+  align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.pickbar.on{display:flex}
+.pickbar .sp{flex:1}
+.pickbar button{padding:7px 12px;border-radius:9px;background:rgba(255,255,255,.14);font-size:12.5px;font-weight:800}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <div class="brand">
+      <h1>오사카 여행 <span class="dates">12/1–12/5</span></h1>
+      <div class="sync" id="syncLine" title="탭하면 시트를 새로고침"><span class="dot"></span><span id="syncText">시트를 불러오는 중…</span></div>
+    </div>
+    <a class="ib" id="btnSheet" href="https://docs.google.com/spreadsheets/d/16aD75zZt9DTYOxvaeLjtOkxgqf2S0MHk1VQZ1Scz0gA/edit?gid=908071931#gid=908071931" target="_blank" rel="noopener" aria-label="시트 동시편집" title="시트 동시편집">📝</a>
+    <button class="ib" id="btnRefresh" aria-label="시트 새로고침" title="시트 새로고침">🔄</button>
+    <button class="ib" id="btnSettings" aria-label="연동 설정" title="연동 설정">⚙️</button>
+  </div>
+  <nav class="filters" id="filters" aria-label="날짜 필터"></nav>
+</header>
+
+<div class="banner" id="banner"></div>
+<div class="banner" id="storeWarn" style="background:var(--gray-s);color:var(--muted);border-color:var(--line)"></div>
+
+<section class="mapsec" id="mapsec">
+  <div class="mapcard">
+    <div id="map"></div>
+    <div class="mapbar">
+      <span class="lg"><i class="sw fixed"></i>고정</span>
+      <span class="lg"><i class="sw place"></i>방문</span>
+      <span class="lg"><i class="sw done"></i>완료</span>
+      <span class="lg"><i class="sw hold"></i>보류</span>
+      <span class="sp"></span>
+      <button id="btnMapBig">확대</button>
+    </div>
+  </div>
+
+  <div class="loc">
+    <div class="loc-row">
+      <button class="loc-btn" id="btnLoc">
+        <span style="font-size:16px">📍</span>
+        <span class="lab" id="locLab">현재 위치 없음<small>거점을 누르거나 지도를 탭하세요</small></span>
+        <span style="font-size:12px;color:var(--muted)">⚡︎</span>
+      </button>
+    </div>
+    <div class="basewrap" id="basewrap"></div>
+  </div>
+</section>
+
+<div class="listhead">
+  <h2 id="listTitle">전체 일정</h2>
+  <span class="cnt" id="listCount"></span>
+  <span class="sp"></span>
+  <div class="seg" id="segSort" hidden>
+    <button data-sort="time" class="on">시간순</button>
+    <button data-sort="dist">가까운 순</button>
+  </div>
+</div>
+<div class="sortinfo" id="sortInfo" hidden></div>
+
+<main id="list"></main>
+
+<button class="fab" id="btnAdd">＋ 장소 추가</button>
+
+<!-- 장소 추가 -->
+<div class="sheet" id="sheetAdd" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+  <div class="bd" data-close></div>
+  <div class="pn">
+    <div class="pn-h">
+      <h3 id="addTitle">장소 추가</h3>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="pn-b">
+      <div class="field">
+        <label for="fName">장소 이름 *</label>
+        <input id="fName" type="text" placeholder="예: 우메다 스카이 빌딩 공중정원" autocomplete="off">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="fDay">날짜</label>
+          <select id="fDay"></select>
+        </div>
+        <div class="field">
+          <label for="fCat">분류</label>
+          <select id="fCat">
+            <option value="관광">관광</option>
+            <option value="식당">식당</option>
+            <option value="카페">카페</option>
+            <option value="쇼핑">쇼핑</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fTime">시간 (선택)</label>
+        <input id="fTime" type="time">
+      </div>
+      <div class="field">
+        <label for="fMemo">메모 (선택)</label>
+        <textarea id="fMemo" placeholder="영업시간, 같이 갈 사람, 예약 정보 등"></textarea>
+      </div>
+      <div class="field">
+        <label>위치 (선택)</label>
+        <button class="btn ghost" id="btnPickMap" type="button">🗺️ 지도에서 위치 찍기</button>
+        <div class="hint" id="pickInfo">지정하지 않으면 이름으로 구글 지도 검색 링크가 만들어집니다.</div>
+      </div>
+      <button class="btn" id="btnSavePlace">저장</button>
+      <div class="hint" id="saveHint" style="text-align:center;margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 설정 -->
+<div class="sheet" id="sheetSet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="bd" data-close></div>
+  <div class="pn">
+    <div class="pn-h">
+      <h3 id="setTitle">⚙️ 연동 설정</h3>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="pn-b">
+
+      <div class="okline" id="setStatus"><span>☁️</span><span id="setStatusText">확인 중…</span></div>
+
+      <a class="btn ghost" href="https://docs.google.com/spreadsheets/d/16aD75zZt9DTYOxvaeLjtOkxgqf2S0MHk1VQZ1Scz0gA/edit?gid=908071931#gid=908071931" target="_blank" rel="noopener" style="margin-bottom:12px">📝 시트 동시편집 열기</a>
+
+      <div class="field">
+        <label for="fScriptUrl">Apps Script 웹앱 URL</label>
+        <input id="fScriptUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="hint">비워 두면 이 폰에만 저장(localStorage)되고, 시트에는 기록되지 않습니다.</div>
+      </div>
+      <div class="field">
+        <label for="fToken">공유 토큰 (선택)</label>
+        <input id="fToken" type="text" placeholder="스크립트의 TOKEN 값과 같게" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="hint">스크립트에서 TOKEN을 비워 두면 그냥 비워 두세요.</div>
+      </div>
+      <div class="row2" style="margin-bottom:12px">
+        <button class="btn" id="btnSaveScript">저장</button>
+        <button class="btn ghost" id="btnTestScript">연결 테스트</button>
+      </div>
+      <button class="btn ghost" id="btnSyncNow" style="margin-bottom:12px">☁️ 지금 동기화 (전송 대기 → 시트)</button>
+
+      <div class="card-box">
+        <h4>📋 설치 3분</h4>
+        <ol class="steps">
+          <li>구글 시트 → <b>확장 프로그램 → Apps Script</b></li>
+          <li>기존 코드 지우고 <b>아래 코드 붙여넣기 → 저장</b></li>
+          <li><b>배포 → 새 배포</b> · 유형 <b>웹 앱</b> · 실행 <b>나</b> · 액세스 <b>모든 사용자</b> → 배포 후 나온 <b>/exec</b> 주소를 위에 붙여넣기</li>
+        </ol>
+        <p class="tiny" style="margin-top:8px">코드를 고치면 <b>배포 관리 → 수정 → 새 버전</b>으로 다시 배포해야 반영됩니다. 추가·보류·완료·삭제는 모두 <b>UI_장소관리</b> 시트에만 기록되어 <b>여행일정</b> 탭 서식은 건드리지 않습니다.</p>
+      </div>
+
+      <div class="field">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px">
+          <label style="margin:0;flex:1">Apps Script 코드</label>
+          <button class="pill" id="btnCopyCode">복사</button>
+        </div>
+        <div class="code" id="codeBox"></div>
+      </div>
+
+      <div class="card-box">
+        <h4>🧹 데이터</h4>
+        <p>이 폰에 저장된 편집(추가·보류·완료·삭제·위치)을 모두 지웁니다. 시트 내용은 사라지지 않습니다.</p>
+        <button class="btn danger" id="btnResetLocal" style="margin-top:10px">이 폰의 편집 내용 초기화</button>
+      </div>
+      <p class="tiny" id="buildLine" style="text-align:center"></p>
+    </div>
+  </div>
+</div>
+
+<div class="pickbar" id="pickbar">
+  <span>🗺️ 지도를 탭해 위치를 지정</span>
+  <span class="sp"></span>
+  <button id="btnPickCancel">취소</button>
+</div>
+
+<div class="pop" id="detailPop" role="dialog" aria-live="polite"><div id="popBody"></div></div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script id="core">
+/* ============================================================
+   core: 시트 파싱 + 장소 좌표 + 거리 계산 (DOM 없이 동작)
+   ============================================================ */
+(function(){
+'use strict';
+
+var TRIP = { year: 2026, month: 12 };
+var SHEET = { id: '16aD75zZt9DTYOxvaeLjtOkxgqf2S0MHk1VQZ1Scz0gA', gid: '908071931' };
+var SHEET_EDIT = 'https://docs.google.com/spreadsheets/d/' + SHEET.id + '/edit?gid=' + SHEET.gid + '#gid=' + SHEET.gid;
+var SHEET_JSONP = 'https://docs.google.com/spreadsheets/d/' + SHEET.id + '/gviz/tq?tqx=responseHandler:__osakaSheet&gid=' + SHEET.gid;
+
+/* 최신 시트 스냅샷 (빌드 시 자동 주입) — 오프라인/로딩 실패 시 사용 */
+var FALLBACK_TABLE = {"cols": [{"id": "A", "label": "", "type": "datetime", "pattern": "h:mm"}, {"id": "B", "label": "화", "type": "string"}, {"id": "C", "label": "수", "type": "string"}, {"id": "D", "label": "목", "type": "string"}, {"id": "E", "label": "금", "type": "string"}, {"id": "F", "label": "토", "type": "string"}, {"id": "G", "label": "", "type": "string"}, {"id": "H", "label": "", "type": "boolean"}, {"id": "I", "label": "", "type": "string"}, {"id": "J", "label": "", "type": "string"}, {"id": "K", "label": "", "type": "boolean"}, {"id": "L", "label": "", "type": "string"}, {"id": "M", "label": "", "type": "string"}, {"id": "N", "label": "", "type": "boolean"}, {"id": "O", "label": "", "type": "string"}, {"id": "P", "label": "", "type": "string"}, {"id": "Q", "label": "재우 하고싶은거", "type": "string"}, {"id": "R", "label": "", "type": "string"}, {"id": "S", "label": "", "type": "string"}, {"id": "T", "label": "", "type": "string"}, {"id": "U", "label": "", "type": "string"}, {"id": "V", "label": "", "type": "string"}, {"id": "W", "label": "", "type": "string"}, {"id": "X", "label": "", "type": "string"}, {"id": "Y", "label": "", "type": "string"}, {"id": "Z", "label": "", "type": "string"}, {"id": "AA", "label": "", "type": "string"}, {"id": "AB", "label": "", "type": "string"}, {"id": "AC", "label": "", "type": "string"}, {"id": "AD", "label": "", "type": "string"}, {"id": "AE", "label": "", "type": "string"}], "rows": [{"c": [null, {"v": "1"}, {"v": "2"}, {"v": "3"}, {"v": "4"}, {"v": "5"}, null, null, {"v": "내경 하고싶은거"}, null, null, {"v": "먹고싶은거"}, null, null, {"v": "사고싶은거"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [null, null, {"v": "퀸테사 호텔 오사카 우메다 코믹 앤 북스"}, {"v": "퀸테사 호텔 오사카 우메다 코믹 앤 북스"}, {"v": "에어비앤비 #801 (닛폰바시 1-21-20)"}, {"v": "닛폰바시 크리스탈 호텔(1호점)"}, null, {"v": false, "f": "FALSE"}, {"v": "이토야(우메다 한큐백화점 10층) 구경"}, null, {"v": false, "f": "FALSE"}, {"v": "로손 고디바 콜라보 디저트"}, null, {"v": false, "f": "FALSE"}, {"v": "세잔느 무펄하라(돈키랑 도톤보리 드럭스토어엔 품절 잦음. 우메다쪽 루쿠아1100 5층 shop in에 재고 많다고함)"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,7,0,0)", "f": "7:00"}, null, null, null, null, {"v": "🚶 06:50 호텔 출발(늦어도 07:00) → 난카이 난바역 도보 8분 (0.6km) · 07:14발 탑승, 놓치면 07:40발 → 08:34 착"}, null, {"v": false, "f": "FALSE"}, {"v": "도구야스지 상점가(주방용품)"}, null, {"v": false, "f": "FALSE"}, {"v": "하겐다즈 일본에만 있는 맛들"}, null, {"v": false, "f": "FALSE"}, {"v": "기깔난 국자(도구야스지 상점가 가서 사면 싼가?)"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,7,30,0)", "f": "7:30"}, null, {"v": "코메다 커피 우메다 HEP도리점 — 11시까지 음료만 시켜도 토스트 무료 모닝"}, null, null, {"v": "🚃 난카이 공항급행 07:14발 → 08:04 간사이공항역 착 (50분·970엔 · 난바始発이라 앉아서)"}, null, {"v": false, "f": "FALSE"}, {"v": "신사이바시보다 호리에쪽이 쇼핑하기 더 좋음"}, null, {"v": false, "f": "FALSE"}, {"v": "일본 스벅\n마차 티라미수 프라푸치노(신상)\n화이트 핫초코(홀리데이 시즌엔 쿠키 올려줌)"}, null, {"v": false, "f": "FALSE"}, {"v": "몽벨 목도리(몽벨 면세되는 매장 갈거임)"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,8,0,0)", "f": "8:00"}, null, {"v": "오늘은 우메다 숙소라 다시 돌아올 수 있으니 쇼핑 최대한"}, null, null, {"v": "🚌 08:04 간사이공항역 → T1에서 T2 무료 셔틀 약 10분"}, null, {"v": false, "f": "FALSE"}, null, null, {"v": false, "f": "FALSE"}, {"v": "이치란라멘!!!!!먹고싶어!!!"}, null, {"v": false, "f": "FALSE"}, {"v": "일본 랩"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,8,30,0)", "f": "8:30"}, null, null, null, null, {"v": "08:15~08:20 간사이 T2 도착 → 체크인·수하물 15kg 위탁·면세 리파운드"}, null, {"v": false, "f": "FALSE"}, null, null, {"v": false, "f": "FALSE"}, {"v": "기깔난 우동도 먹고싶음"}, null, {"v": false, "f": "FALSE"}, {"v": "세면대 청소 스펀지달린 청소스틱"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,9,0,0)", "f": "9:00"}, null, null, {"v": "아침 (호텔 근처) · 짐 싸기"}, {"v": "#801 짐 정리 (체크아웃 10:00)"}, null, null, {"v": false, "f": "FALSE"}, {"v": "우메키타공원(신상 공원임)"}, null, {"v": false, "f": "FALSE"}, {"v": "장어덮밥 좀 땡김"}, null, {"v": false, "f": "FALSE"}, {"v": "캔메이크 클리어 베일 세팅 파우더"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,9,30,0)", "f": "9:30"}, null, null, null, null, null, null, {"v": false, "f": "FALSE"}, {"v": "푸에기아 향수 시향"}, null, {"v": false, "f": "FALSE"}, {"v": "세븐일레븐 오뎅이 맛있다고 함"}, null, {"v": false, "f": "FALSE"}, {"v": "스텝스포츠(러닝화 할인한다고 함)"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,10,0,0)", "f": "10:00"}, null, {"v": "🚶 10:00 숙소 출발 → 그르니에 우메다점 (구글 4.5 · 10:00 오픈 · 도보 5분) 밀푀유 먼저\n→ 바로 옆 한큐백화점 우메다 본점 10F 이토야(Itoya)·B1 잇신도 / 잇포도 말차 — 10:35 마무리"}, {"v": "체크아웃 준비"}, {"v": "🚶 #801 체크아웃 → 닛폰바시 크리스탈 호텔(1호점·닛폰바시 4-8-13) 도보 9분 (0.6km) → 짐 맡기기"}, {"v": "탑승구 이동"}, null, {"v": false, "f": "FALSE"}, {"v": "Edit.h향수 시향"}, null, {"v": false, "f": "FALSE"}, {"v": "코메다 오전에 가서 무료 빵과 커피 즐겨보기"}, null, {"v": false, "f": "FALSE"}, {"v": "시오콘부"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,10,30,0)", "f": "10:30"}, null, {"v": "🚶 한큐 → 루쿠아 1100 5F shop in (10:30 오픈) — 세잔느 무펄 하이라이터(02·03호)·캔메이크 파우더·데자뷰 픽싱 베이스 먼저 확보 (드럭 품절 잦음)"}, null, {"v": "🚶 크리스탈 호텔 → 덴덴타운 도보 약 8분 (0.6km) — 닛폰바시 근처 쇼핑 (자유)"}, {"v": "10:45 - 12:40 ✈️ 제주항공 7C1326 (간사이 T2 → 김포) [확정]"}, null, {"v": false, "f": "FALSE"}, {"v": "퍼퓸사토리 시향"}, null, {"v": false, "f": "FALSE"}, {"v": "과일모찌 먹기(잇신도, 난바 Kakuozan Fruit Daifuku Benzaten Namba 중 줄 적은 곳)"}, null, {"v": false, "f": "FALSE"}, {"v": "이보노이토 소면"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,11,0,0)", "f": "11:00"}, null, {"v": "🚶 루쿠아 → 그랑프런트 남관 연결 통로 (도보 4분·0.2km) 5F 카리모쿠60 (12/6까지 아카리 조명 전시·한정 판매)\n→ 몽벨 우메키타점 3F 면세카운터 (11:00 오픈 · 5,500엔~ 면세)"}, {"v": "🏨 퀸테사 호텔 체크아웃 11:00 → 프런트에 짐 보관"}, {"v": "덴덴타운·오타로드 — 중고 카메라·빈티지 아이폰 XS 구경"}, null, null, {"v": false, "f": "FALSE"}, {"v": "사과 젤리(사과 썰어놓은 모양의 젤리인데 속에 꿀같은 시럽 들어있음)"}, null, {"v": false, "f": "FALSE"}, null, null, {"v": false, "f": "FALSE"}, {"v": "유니클로 보아 후리스 릴랙스 가디건"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,11,30,0)", "f": "11:30"}, null, {"v": "몽벨 — 샤미스 머플러·귀달이 캡 → 여유 있으면 북관 무인양품 (11:00~12:15)"}, {"v": "오전 우메다 남은 쇼핑 (못 산 것 마무리)"}, null, null, null, {"v": false, "f": "FALSE"}, null, null, {"v": false, "f": "FALSE"}, null, null, {"v": false, "f": "FALSE"}, {"v": "멘소래담 메디컬 립"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,12,0,0)", "f": "12:00"}, null, {"v": "그랑프런트 12:15 마무리 → 🚶 JR 오사카역 중앙개찰구 도보 3~5분 (0.2km) → 12:17 개찰구 통과"}, {"v": "우메다 점심 (우동 or 장어덮밥 중 못 먹은 것)"}, {"v": "점심 — 난바·도톤보리"}, null, null, {"v": false, "f": "FALSE"}, null, null, {"v": false, "f": "FALSE"}, null, null, {"v": false, "f": "FALSE"}, {"v": "오사카 빈티지아이폰(XS모델 찾고있음)"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,12,30,0)", "f": "12:30"}, {"v": "🚶 집 → 인천공항 T2 출발"}, {"v": "🚃 JR 오사카 순환선 外回り(교바시·쓰루하시 방면) 2번선 — 오사카 12:24발 → 교바시 12:31착 · 7분 · 180엔 (환승 없음)\n(앞차 12:14발 → 12:21착 / 늦어도 12:29발 関空快速 → 12:36착 · 둘 다 180엔·환승 없음)\n🚶 교바시역 → 트윈21 MID타워 도보 약 10분 (0.6km) → 12:41 도착 · 13:00 예약 여유"}, null, {"v": "🚶 덴덴타운 → 이오시스 난바 도보 약 7분 (0.5km)"}, null, null, {"v": false, "f": "FALSE"}, null, null, {"v": false, "f": "FALSE"}, null, null, {"v": false, "f": "FALSE"}, {"v": "튀김가루"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,13,0,0)", "f": "13:00"}, null, {"v": "🍽️ SUN OBP 점심 [예약확정] — 트윈21 MID타워 38F · 2인 자리만 예약\n예약번호 489859834 · 창가석 요청"}, null, {"v": "이오시스 난바 — 빈티지 아이폰 XS 실물·재고 확인"}, null, null, {"v": false, "f": "FALSE"}, null, null, {"v": false, "f": "FALSE"}, null, null, {"v": false, "f": "FALSE"}, {"v": "대란인 텀블러..? 맘에들면 사기"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,13,30,0)", "f": "13:30"}, {"v": "인천공항 T2 도착 (15:05 출발 2시간 전) → 체크인·수하물 위탁 (1인 15kg)"}, null, {"v": "숙소로 돌아가 짐 찾기 → 우메다역"}, null, null, null, null, null, null, null, null, null, null, {"v": "일본 패밀리마트 미니 팔레트"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,14,0,0)", "f": "14:00"}, {"v": "출국수속·보안검색·면세"}, {"v": "식사 마무리 → OBP역 이동 (오사카성 뷰)"}, {"v": "🚇 우메다 → 난바 : 14:00발 14:12착·12분·240엔 (미도스지선)\n→ 난바역에서 닛폰바시 1-21-20까지 도보 8분 (0.6km) · 14:20 도착"}, {"v": "🚶 이오시스 난바 → 호리에(오렌지스트리트) 도보 23분 (1.6km) / 지하철 なんば→四ツ橋 10분·190엔 + 四ツ橋역에서 도보 4분"}, null, null, null, null, null, null, null, null, null, {"v": "데자뷰 마스카라"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,14,30,0)", "f": "14:30"}, {"v": "탑승구 이동"}, {"v": "🚇 OBP → 신사이바시 : 14:30발 14:40착·10분·240엔 (나가호리쓰루미료쿠치선 직통)\n→ 다이마루 신사이바시 본관 4F 푸에기아 (역 지하 직결)"}, {"v": "체크인 15:00 전 대기 — 도톤보리·구로몬 시장 (숙소 코앞)"}, {"v": "호리에 쇼핑 — 편집샵·소품샵·Edit.h · 과일모찌 픽업 (벤자이텐·잇신도)"}, null, null, null, null, null, null, null, null, null, {"v": "무인양품 케이스(젤테일 디팟용)"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,15,0,0)", "f": "15:00"}, {"v": "15:05 - 17:00 ✈️ 에어부산 BX373 (인천 T2 → 간사이 T1) [확정]"}, {"v": "다이마루 4F 푸에기아 시향 → 신사이바시 쇼핑"}, {"v": "🏠 에어비앤비 #801 체크인 [확정] — 닛폰바시 1-21-20 · 셀프 체크인 · 짐 풀기"}, {"v": "호리에 쇼핑 계속"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,15,30,0)", "f": "15:30"}, null, {"v": "신사이바시 드럭스토어·유니클로 (보아 후리스 가디건 · 캔메이크·데자뷰·멘소래담 립)"}, {"v": "🚶 #801 → 도구야스지 상점가 도보 약 6분 (0.4km)\n주방용품·국자 · 15:30~16:30 (상점가 17~18시 마감)"}, {"v": "🚶 호리에 → 크리스탈 호텔 도보 25분 (1.7km) / 지하철 四ツ橋→なんば 10분 + 도보 8분"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,16,0,0)", "f": "16:00"}, null, null, {"v": "🚶 도구야스지 → 구로몬 시장 도보 약 5분 (0.4km)\n구로몬 시장 장보기 — 고기·소스 (숙소에서 도보 1분 · 17시 전후 마감)"}, {"v": "🏠 닛폰바시 크리스탈 호텔 체크인 [확정] (16:00~)"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,16,30,0)", "f": "16:30"}, null, {"v": "🚇 신사이바시 → 우메다 : 7분·240엔 (미도스지선) + 우메다역 → 퀸테사 도보 8분 (0.6km)"}, null, {"v": "짐 풀고 휴식"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,17,0,0)", "f": "17:00"}, {"v": "17:00 간사이 T1 도착 → 입국·수하물 → 보안검사 전 로손에서 간식 (냄새 적은 것)"}, {"v": "숙소 복귀·짐 정리"}, {"v": "도톤보리 산책"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,17,30,0)", "f": "17:30"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,18,0,0)", "f": "18:00"}, {"v": "🚌 리무진버스 (투어비스 예약완료) 간사이 T1 → 호텔 한큐 레스파이어 오사카 UM9\n이동 약 60분 · 도착층 25번 카운터나 승차장 앞에서 표 교환"}, null, {"v": "저녁 장보기 — 마트(구로몬 나카가와 24시·라이프)에서 고기·채소·소스"}, {"v": "저녁 — 난바·도톤보리 (이치란 라멘 등)"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,18,30,0)", "f": "18:30"}, {"v": "🚌 버스 이동 — 우메다 하차지 3곳 중 첫 번째가 숙소와 가장 가까움"}, {"v": "우메다 저녁 — 장어덮밥 or 야키니쿠"}, {"v": "🍖 숙소에서 고기 구워 먹기 (숙소 취사 · 프라이팬 있음)"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,19,0,0)", "f": "19:00"}, {"v": "🚶 하차장 → 퀸테사 호텔 도보 7~8분 (지도 기준 0.7km·11분) → 19:00 체크인·짐 풀기 [확정]"}, {"v": "저녁 식사 → 💊 스기약국 우메다점 (09:00~23:00) — 芝田1-1-23 · 우메다역 도보 3분 · 퀸테사 도보 9분 (0.7km)"}, null, {"v": "마트 할인 — 라이프 시모데라점 (도보 7분·24시) · 구로몬 나카가와 (24시)"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,19,30,0)", "f": "19:30"}, {"v": "우메다 도보권 저녁 — 장어덮밥 / 야키니쿠 / 이치란"}, {"v": "면세/환급수수료 0원 (여권 지참 · 카드로 환급) · 드럭·화장품·탄산입욕제 한 번에 쇼핑\n→ 마트·편의점 디저트(로손 고디바·하겐다즈) 챙겨 퀸테사 귀가"}, null, {"v": "돈키호테 마무리 (랩·청소스틱)"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,20,0,0)", "f": "20:00"}, {"v": "저녁 식사 (퀸테사 도보권)"}, null, {"v": "도톤보리 야경 산책"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,20,30,0)", "f": "20:30"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,21,0,0)", "f": "21:00"}, {"v": "야식 — 이치란 라멘 우메다점 or 편의점(로손·세븐) 간식 사서 귀가"}, {"v": "🍜 야식 — 이치란 우메다 한큐동점 · 호텔 도보 12분 (0.8km) · 11:00~06:00"}, null, {"v": "짐 싸기 — 12/5 위탁 15kg, 보조가방에 쇼핑 짐"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,21,30,0)", "f": "21:30"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,22,0,0)", "f": "22:00"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,22,30,0)", "f": "22:30"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,23,0,0)", "f": "23:00"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,30,23,30,0)", "f": "23:30"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [{"v": "Date(1899,11,31,0,0,0)", "f": "0:00"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}, {"c": [null, {"v": "퀸테사 호텔 오사카 우메다 코믹 앤 북스"}, {"v": "퀸테사 호텔 오사카 우메다 코믹 앤 북스"}, {"v": "에어비앤비 #801 (닛폰바시 1-21-20)"}, {"v": "닛폰바시 크리스탈 호텔(1호점)"}, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, {"v": null}]}]};
+
+var WD_KO = ['일','월','화','수','목','금','토'];
+
+/* 주요 장소 좌표 (Google Maps 지오코딩 결과) */
+var PLACES = [
+  {n:'퀸테사 호텔 오사카 우메다', a:['퀸테사','quintessa'], lat:34.707627, lng:135.5008415, addr:'오사카 기타구 쓰루노초 2-15'},
+  {n:'그르니에 우메다', a:['그르니에','grenier'], lat:34.7035422, lng:135.4991909, addr:'오사카 기타구 가쿠다초 8 한큐 그랜드빌딩'},
+  {n:'한큐백화점 우메다 본점', a:['한큐백화점','이토야','잇신도','잇포도','itoya'], lat:34.7028186, lng:135.4985323, addr:'오사카 기타구 가쿠다초 8-7'},
+  {n:'루쿠아 1100', a:['루쿠아','lucua'], lat:34.7027213, lng:135.4946018, addr:'오사카 기타구 우메다 3-1-3'},
+  {n:'그랑프런트 오사카 남관', a:['그랑프런트','카리모쿠','그랜드 프론트','grand front','몽벨'], lat:34.7043234, lng:135.4950067, addr:'오사카 기타구 오후카초 4-20'},
+  {n:'SUN OBP (트윈21 MID타워 38F)', a:['sun obp'], lat:34.6927221, lng:135.5314529, addr:'오사카 주오구 시로미 2-1-61 트윈21 38F'},
+  {n:'트윈21 MID타워', a:['트윈21','트윈 21'], lat:34.6927221, lng:135.5314529, addr:'오사카 주오구 시로미 2-1-61'},
+  {n:'다이마루 신사이바시', a:['다이마루','푸에기아'], lat:34.6732406, lng:135.5009613, addr:'오사카 주오구 신사이바시스지 1-7-1'},
+  {n:'도구야스지 상점가', a:['도구야스지'], lat:34.6640141, lng:135.5035063, addr:'오사카 주오구 난바센니치마에 9'},
+  {n:'구로몬 시장', a:['구로몬'], lat:34.6646119, lng:135.5069824, addr:'오사카 주오구 닛폰바시 1-2초메'},
+  {n:'에어비앤비 #801 (닛폰바시 1-21-20)', a:['에어비앤비','에어비엔비','닛폰바시 1-21-20'], lat:34.665649, lng:135.506409, addr:'오사카 주오구 닛폰바시 1-21-20'},
+  {n:'닛폰바시 크리스탈 호텔 1호점', a:['크리스탈 호텔','크리스탈호텔'], lat:34.6600409, lng:135.5060751, addr:'오사카 나니와구 닛폰바시 4-8-13'},
+  {n:'덴덴타운', a:['덴덴타운','오타로드'], lat:34.6596144, lng:135.5058425, addr:'오사카 나니와구 닛폰바시 4초메'},
+  {n:'이오시스 난바', a:['이오시스','iosys'], lat:34.66108, lng:135.5047571, addr:'오사카 나니와구 난바나카 2-5-14'},
+  {n:'벤자이텐 난바 (과일모찌)', a:['벤자이텐'], lat:34.6664092, lng:135.5025688, addr:'오사카 주오구 센니치마에 2-10-1'},
+  {n:'호리에 오렌지스트리트', a:['오렌지스트리트','오렌지 스트리트','호리에','edit.h'], lat:34.671036, lng:135.4962765, addr:'오사카 니시구 미나미호리에 1초메'},
+  {n:'스기약국 우메다점', a:['스기약국','스기 약국'], lat:34.7044281, lng:135.4975425, addr:'오사카 기타구 시바타 1-1-23'},
+  {n:'이치란 우메다 한큐동점', a:['이치란 우메다','이치란 라멘 우메다'], lat:34.7027281, lng:135.5029438, addr:'오사카 기타구 도야마초 3-13'},
+  {n:'이치란 난바점', a:['이치란'], lat:34.6692878, lng:135.5006524, addr:'오사카 주오구 신사이바시스지 2-4-2'},
+  {n:'코메다 커피 우메다 HEP도리점', a:['코메다'], lat:34.7036675, lng:135.5008261, addr:'오사카 기타구 가쿠다초 6-2'},
+  {n:'우메키타 공원', a:['우메키타'], lat:34.7036618, lng:135.4925478, addr:'오사카 기타구 오후카초 5'},
+  {n:'난카이 난바역', a:['난카이 난바','난카이'], lat:34.6629331, lng:135.5022953, addr:'오사카 주오구 난바 5-10-1'},
+  {n:'간사이국제공항 제2터미널', a:['간사이공항','간사이 공항','간사이 t2','kix'], lat:34.4319994, lng:135.2366019, addr:'오사카 이즈미사노 센슈쿠코키타'},
+  {n:'JR 오사카역', a:['jr 오사카역','오사카역'], lat:34.7024854, lng:135.4959506, addr:'오사카 기타구 우메다 3-1-1'},
+  {n:'오사카성', a:['오사카성'], lat:34.6872571, lng:135.5258546, addr:'오사카 주오구 오사카조 1-1'},
+  {n:'우메다 스카이 빌딩', a:['스카이 빌딩','공중정원'], lat:34.7052872, lng:135.4896527, addr:'오사카 기타구 오요도나카 1-1-88'},
+  {n:'스타벅스 신사이바시', a:['스벅','스타벅스'], lat:34.6741533, lng:135.5007465, addr:'오사카 주오구 신사이바시스지 1-8-3'},
+  {n:'돈키호테 도톤보리점', a:['돈키호테 도톤보리','돈키 도톤보리','돈키호테','돈키'], lat:34.6692979, lng:135.5026443, addr:'오사카 주오구 소에몬초 7-13'},
+  {n:'돈키호테 우메다점', a:['돈키호테 우메다'], lat:34.7032174, lng:135.5009133, addr:'오사카 기타구 고마쓰바라초 4-16'},
+  {n:'라이프 시모데라점', a:['라이프'], lat:34.6585212, lng:135.509623, addr:'오사카 나니와구 시모데라 2-8-12'},
+  {n:'오사카비즈니스파크역', a:['obp역','obp 역'], lat:34.6915824, lng:135.5298842, addr:'오사카 주오구 시로미 1-3'},
+  {n:'교바시역', a:['교바시'], lat:34.6960502, lng:135.5341723, addr:'오사카 조토구 시기타 1-3'},
+  {n:'인천국제공항 제2터미널', a:['인천공항','인천 t2'], lat:37.4688875, lng:126.433359, addr:'인천 중구 공항로 272'},
+  {n:'김포국제공항', a:['김포공항','김포'], lat:37.5655383, lng:126.8013282, addr:'서울 강서구 하늘길 112'},
+  {n:'유니클로 신사이바시점', a:['유니클로'], lat:34.6746723, lng:135.5015977, addr:'오사카 주오구 신사이바시스지 1-2-17'},
+  {n:'우메다역', a:['우메다역'], lat:34.7050271, lng:135.4984269, addr:'오사카 기타구 시바타 1'},
+  {n:'신사이바시역', a:['신사이바시역'], lat:34.6750572, lng:135.5003772, addr:'오사카 주오구 미나미센바 3-12'},
+  {n:'난바역', a:['난바역'], lat:34.6670979, lng:135.5003424, addr:'오사카 주오구 난바 1-9'},
+  {n:'닛폰바시역', a:['닛폰바시역','닛폰바시 역'], lat:34.6669677, lng:135.5061197, addr:'오사카 주오구 닛폰바시 1-5'},
+  {n:'도톤보리', a:['도톤보리'], lat:34.66872, lng:135.50125, addr:'오사카 주오구 도톤보리'},
+  {n:'신사이바시', a:['신사이바시'], lat:34.6750572, lng:135.5003772, addr:'오사카 주오구 신사이바시스지'}
+];
+
+var BASES = [
+  {id:'umeda', name:'우메다(퀸테사)', lat:34.707627, lng:135.5008415},
+  {id:'osaka', name:'오사카역/루쿠아', lat:34.7024854, lng:135.4959506},
+  {id:'obp', name:'OBP(트윈21)', lat:34.6927221, lng:135.5314529},
+  {id:'shinsaibashi', name:'신사이바시', lat:34.6750572, lng:135.5003772},
+  {id:'namba', name:'난바/도톤보리', lat:34.6670979, lng:135.5003424},
+  {id:'nipponbashi', name:'닛폰바시(구로몬)', lat:34.6646119, lng:135.5069824}
+];
+
+var FIXED_PATTERNS = [
+  /\[확정\]|\[예약\s*확정\]|예약\s*확정|예약완료|예약번호/,
+  /7C1326|BX373|✈️/,
+  /체크\s*인|체크\s*아웃/,
+  /리무진/,
+  /탑승구|탑승\s*게이트|보안검색|출국수속|수하물/,
+  /간사이\s*공항|간사이\s*T2|인천공항|김포공항/,
+  /\d{1,2}:\d{2}\s*발|\d{1,2}:\d{2}\s*착/
+];
+
+/* ---------- 영업시간 / 라스트오더 (확인된 출처만) ----------
+   all: 매일 동일 · wd/we: 평일/주말
+   lo / lo_wd / lo_we : 각 영업 구간에 대응하는 라스트오더 */
+var HOURS_RAW = {
+  '그르니에 우메다': { type:'카페', all:[['10:00','20:00']], lo:'19:30', src:'tabelog · AutoReserve', note:'이팅 L.O. 19:30 · 부정기휴무' },
+  '한큐백화점 우메다 본점': { type:'백화점', all:[['10:00','20:00']], src:'한큐 공식 · Google', note:'2026년 12월 전관 10:00~20:00 (12·13F 레스토랑 11:00~22:00)' },
+  '루쿠아 1100': { type:'쇼핑몰', all:[['10:30','20:30']], src:'Google Maps', note:'레스토랑층은 별도 운영' },
+  '그랑프런트 오사카 남관': { type:'쇼핑몰', all:[['11:00','21:00']], src:'Google Maps', note:'몽벨 우메키타 5F 동일 시간' },
+  'SUN OBP (트윈21 MID타워 38F)': { type:'식당', wd:[['11:00','14:00'],['17:30','22:00']], we:[['11:00','15:00'],['17:00','22:00']],
+      lo_wd:['13:30','21:00'], lo_we:['14:00','21:00'], src:'공식 홈페이지(dynacjapan)', note:'예약번호 489859834 · 창가석 요청' },
+  '다이마루 신사이바시': { type:'백화점', all:[['10:00','20:00']], src:'Google Maps' },
+  '도구야스지 상점가': { type:'상점가', all:[['10:00','18:00']], src:'Google Maps', note:'점포별 상이 · 일찍 닫는 곳 많음' },
+  '구로몬 시장': { type:'시장', all:[['09:00','17:00']], src:'Google Maps', note:'점포별 상이 · 오후 일찍 닫음' },
+  '스기약국 우메다점': { type:'약국', all:[['09:00','23:00']], src:'Google Maps' },
+  '이치란 우메다 한큐동점': { type:'식당', all:[['11:00','06:00']], src:'Google Maps', note:'주문표 방식 · L.O. 별도 안내 없음' },
+  '이치란 난바점': { type:'식당', all:[['00:00','24:00']], src:'Google Maps', alias:'ICHIRAN Dotonbori' },
+  '코메다 커피 우메다 HEP도리점': { type:'카페', all:[['07:00','23:00']], src:'Google Maps' },
+  '이오시스 난바': { type:'상점', all:[['11:00','19:30']], src:'Google Maps' },
+  '벤자이텐 난바 (과일모찌)': { type:'디저트', all:[['10:00','22:30']], src:'Google Maps', note:'테이크아웃 전문' },
+  '라이프 시모데라점': { type:'마트', all:[['09:30','24:00']], src:'Google Maps' },
+  '오사카성': { type:'명소', all:[['09:00','18:00']], src:'Google Maps' },
+  '우메다 스카이 빌딩': { type:'명소', all:[['09:30','22:00']], src:'Google Maps' },
+  '돈키호테 도톤보리점': { type:'상점', all:[['00:00','24:00']], src:'Google Maps' },
+  '유니클로 신사이바시점': { type:'상점', all:[['11:00','21:00']], src:'Google Maps' },
+  '스타벅스 신사이바시': { type:'카페', all:[['10:00','20:00']], src:'Google Maps', note:'신사이바시 PARCO 점' },
+  '우메키타 공원': { type:'공원', all:[['00:00','24:00']], src:'Google Maps' }
+};
+
+var WD_SHORT = ['일','월','화','수','목','금','토'];
+
+function expandHours(raw){
+  var out = {};
+  Object.keys(raw).forEach(function(name){
+    var r = raw[name] || {}, week = [], loWeek = [];
+    for (var d = 0; d < 7; d++){
+      var weekend = (d === 0 || d === 6);
+      var ranges = r.all ? r.all : ((weekend ? r.we : r.wd) || r.all || []);
+      week.push(ranges.map(function(x){ return [toMin(x[0]), toMin(x[1])]; }));
+      var lo = r.lo ? [r.lo] : (weekend ? r.lo_we : r.lo_wd);
+      loWeek.push(lo && lo.length ? lo.map(function(t){ return toMin(t); }) : null);
+    }
+    out[name] = { type: r.type || '', week: week, lo: loWeek, src: r.src || '', note: r.note || '' };
+  });
+  return out;
+}
+var HOURS = expandHours(HOURS_RAW);
+
+function hhmm(m){
+  m = ((m % 1440) + 1440) % 1440;
+  return pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+}
+function jstNow(){
+  var d = new Date();
+  try {
+    var parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Tokyo', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(d);
+    var wd = '', hh = 0, mm = 0;
+    for (var i = 0; i < parts.length; i++){
+      if (parts[i].type === 'weekday') wd = parts[i].value;
+      if (parts[i].type === 'hour') hh = parseInt(parts[i].value, 10);
+      if (parts[i].type === 'minute') mm = parseInt(parts[i].value, 10);
+    }
+    var map = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 };
+    if (map[wd] != null) return { day: map[wd], min: (hh % 24) * 60 + mm };
+  } catch (e) {}
+  return { day: d.getDay(), min: d.getHours() * 60 + d.getMinutes() };
+}
+function isAllDay(r){ return r && r[0] === 0 && r[1] >= 1440; }
+function fmtRanges(list){
+  if (!list || !list.length) return '휴무';
+  return list.map(function(r){ return isAllDay(r) ? '24시간' : hhmm(r[0]) + '–' + hhmm(r[1]); }).join(' / ');
+}
+function hoursOf(name){ return (name && HOURS[name]) ? HOURS[name] : null; }
+
+/* 영업 상태: open(영업중) / soon(곧 마감) / closed(영업종료) / unknown */
+function openStatus(name, now){
+  var h = hoursOf(name);
+  if (!h) return { kind: 'unknown' };
+  now = now || jstNow();
+  var today = h.week[now.day] || [], yest = h.week[(now.day + 6) % 7] || [];
+  var loToday = h.lo[now.day] || null, loYest = h.lo[(now.day + 6) % 7] || null;
+  var i;
+  for (i = 0; i < yest.length; i++){
+    var ey = yest[i];
+    if (ey[1] < ey[0] && now.min < ey[1]){
+      return mkStatus(ey, loYest ? loYest[i] : null, now, true, h);
+    }
+  }
+  for (i = 0; i < today.length; i++){
+    var r = today[i];
+    var end = r[1] > r[0] ? r[1] : r[1] + 1440;
+    if (now.min >= r[0] && now.min < end){
+      return mkStatus(r, loToday ? loToday[i] : null, now, false, h);
+    }
+  }
+  /* 영업 종료 — 다음 오픈 찾기 */
+  var next = null;
+  for (i = 0; i < today.length; i++){
+    if (today[i][0] > now.min && !isAllDay(today[i])) { next = { label: '오늘', at: today[i][0] }; break; }
+  }
+  if (!next){
+    for (var k = 1; k <= 7; k++){
+      var d2 = (now.day + k) % 7;
+      var list = h.week[d2] || [];
+      for (var j = 0; j < list.length; j++){
+        if (!isAllDay(list[j])) { next = { label: k === 1 ? '내일' : WD_SHORT[d2] + '요일', at: list[j][0] }; break; }
+      }
+      if (next) break;
+    }
+  }
+  return {
+    kind: 'closed', text: '영업 종료',
+    detail: next ? (next.label + ' ' + hhmm(next.at) + ' 오픈') : '오늘 휴무',
+    todayRanges: today, todayLo: loToday, type: h.type, src: h.src, note: h.note, hours: h
+  };
+}
+function mkStatus(range, lo, now, overnight, h){
+  var close = range[1] > range[0] ? range[1] : range[1] + 1440;
+  if (isAllDay(range)) close = 1440;
+  var limit = (lo != null) ? lo : close;
+  var untilLimit = limit - now.min;
+  if (untilLimit <= 0) untilLimit += 1440;
+  var untilClose = close - now.min;
+  if (untilClose <= 0) untilClose += 1440;
+  var loPassed = (lo != null) && now.min >= lo;
+  var left = loPassed ? untilClose : untilLimit;
+  var soon = left <= 60;
+  return {
+    kind: soon ? 'soon' : 'open',
+    text: soon ? '곧 마감' : '영업중',
+    detail: isAllDay(range) ? '24시간'
+      : (loPassed ? (hhmm(close) + ' 마감 · L.O. 지남')
+         : (soon && lo != null ? ('L.O. ' + hhmm(lo) + ' · ' + left + '분 남음')
+            : (hhmm(close) + ' 마감' + (left <= 240 ? ' · ' + left + '분 남음' : '')))),
+    closeAt: isAllDay(range) ? '' : hhmm(close),
+    loAt: (lo != null && !isAllDay(range)) ? hhmm(lo) : '',
+    loPassed: !!(loPassed && !isAllDay(range)),
+    untilLimit: untilLimit,
+    todayRanges: h.week[now.day] || [],
+    todayLo: h.lo[now.day] || null,
+    allDay: isAllDay(range),
+    type: h.type, src: h.src, note: h.note, hours: h
+  };
+}
+
+var WISH_META = {
+  '하고싶은거': {icon:'🎯', label:'하고 싶은 거'},
+  '먹고싶은거': {icon:'🍽️', label:'먹고 싶은 거'},
+  '사고싶은거': {icon:'🛍️', label:'사고 싶은 거'}
+};
+
+/* ---------- 작은 도우미 ---------- */
+function pad(n){ n = String(n); return n.length < 2 ? '0' + n : n; }
+function normalize(s){ return String(s == null ? '' : s).replace(/\s+/g,' ').trim(); }
+function cellVal(c){
+  if (!c) return '';
+  var v = c.v;
+  if (v === null || v === undefined || v === false) return '';
+  if (typeof v === 'string' && v.indexOf('Date(') === 0) return '';
+  return String(v).trim();
+}
+function timeOf(c){
+  if (!c) return '';
+  if (c.f) {
+    var m = String(c.f).match(/^(\d{1,2}):(\d{2})/);
+    if (m) return m[1] + ':' + m[2];
+  }
+  if (typeof c.v === 'string') {
+    var d = c.v.match(/^Date\((\d+),(\d+),(\d+),(\d+),(\d+)/);
+    if (d) return d[4] + ':' + pad(d[5]);
+  }
+  return '';
+}
+function toMin(t){
+  var m = String(t||'').match(/^(\d{1,2}):(\d{2})$/);
+  return m ? (parseInt(m[1],10) * 60 + parseInt(m[2],10)) : -1;
+}
+function hashKey(s){
+  var str = normalize(s), h = 2166136261;
+  for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+}
+function stripTags(s){
+  return String(s||'')
+    .replace(/\[\s*(확정|예약\s*확정|보류|완료)\s*\]/g, '')
+    .replace(/[ \t]{2,}/g,' ')
+    .trim();
+}
+var TRANSIT_HEADS = ['🚌','🚃','🚇','🚉','🚄','🚈','🚕','🚐'];
+function startsWithTransit(s){
+  var t = String(s == null ? '' : s).replace(/^\s+/, '');
+  for (var i=0;i<TRANSIT_HEADS.length;i++){ if (t.indexOf(TRANSIT_HEADS[i]) === 0) return true; }
+  return false;
+}
+function isFixed(text){
+  if (startsWithTransit(text)) return true;
+  for (var i=0;i<FIXED_PATTERNS.length;i++){ if (FIXED_PATTERNS[i].test(text)) return true; }
+  return false;
+}
+function wishCat(label){
+  if (/하고\s*싶/.test(label)) return '하고싶은거';
+  if (/먹고\s*싶/.test(label)) return '먹고싶은거';
+  if (/사고\s*싶/.test(label)) return '사고싶은거';
+  return normalize(label) || '기타';
+}
+function dateStr(num, wd){
+  var d = TRIP.month + '/' + num;
+  return { label: d, full: wd ? d + ' (' + wd + ')' : d };
+}
+
+/* ---------- 장소 매칭 ---------- */
+function matchIn(t){
+  var low = String(t||'').toLowerCase();
+  var best = null, bestPos = Infinity, bestLen = 0;
+  for (var i=0;i<PLACES.length;i++){
+    var p = PLACES[i];
+    for (var j=0;j<p.a.length;j++){
+      var al = p.a[j].toLowerCase();
+      var pos = low.indexOf(al);
+      if (pos < 0) continue;
+      if (pos < bestPos || (pos === bestPos && al.length > bestLen)){ best = p; bestPos = pos; bestLen = al.length; }
+    }
+  }
+  return best;
+}
+/* "A → B" 형태는 첫 줄의 도착지(B) 쪽 장소를 우선 사용.
+   항공편은 출발지(공항)가 더 쓸모 있으므로 첫 등장 장소를 사용. */
+function findPlace(text){
+  var t = String(text||'');
+  if (/✈️|7C1326|BX373/.test(t)) return matchIn(t);
+  var firstLine = t.split('\n')[0];
+  var idx = firstLine.lastIndexOf('→');
+  if (idx >= 0){
+    var dest = matchIn(firstLine.slice(idx + 1));
+    if (dest) return dest;
+  }
+  return matchIn(t);
+}
+
+/* ---------- 거리 ---------- */
+var R_EARTH = 6371000;
+function distM(lat1, lng1, lat2, lng2){
+  var toRad = Math.PI / 180;
+  var dLat = (lat2 - lat1) * toRad, dLng = (lng2 - lng1) * toRad;
+  var a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+          Math.cos(lat1*toRad) * Math.cos(lat2*toRad) * Math.sin(dLng/2) * Math.sin(dLng/2);
+  return 2 * R_EARTH * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+function walkMin(m){ return Math.max(1, Math.round(m / 75)); }
+function fmtDist(m){
+  if (m < 1000) return Math.round(m / 10) * 10 + 'm';
+  var km = m / 1000;
+  return (km < 10 ? km.toFixed(1) : Math.round(km)) + 'km';
+}
+
+/* ---------- 구글 지도 링크 ---------- */
+function gmapUrl(it){
+  if (it && it.lat != null && it.lng != null){
+    return 'https://www.google.com/maps/search/?api=1&query=' + it.lat + ',' + it.lng;
+  }
+  var q = normalize((it && (it.placeName || it.title)) || '') + ' 오사카';
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+}
+
+/* ---------- 시트 파싱 ---------- */
+function parseTable(table){
+  var cols = (table && table.cols) || [];
+  var rawRows = (table && table.rows) || [];
+  var rows = rawRows.map(function(r){ return (r && r.c) || []; });
+  var out = { days: [], items: [], wish: [], ok: false, rows: rows.length };
+  if (!rows.length) return out;
+  out.ok = true;
+
+  /* 헤더 행 찾기 (요일 라벨 + 날짜 숫자) */
+  var headIdx = 0;
+  for (var i=0; i<Math.min(rows.length, 6); i++){
+    var hits = 0;
+    for (var j=0; j<rows[i].length; j++){
+      var lab = (cols[j] && cols[j].label) || '';
+      if (/^\d{1,2}$/.test(cellVal(rows[i][j])) && WD_KO.indexOf(lab) >= 0) hits++;
+    }
+    if (hits >= 3) { headIdx = i; break; }
+  }
+  var head = rows[headIdx] || [];
+
+  /* 날짜 열 */
+  var days = [];
+  for (var j2=0; j2<cols.length; j2++){
+    var hv = cellVal(head[j2]);
+    var lab2 = (cols[j2] && cols[j2].label) || '';
+    if (/^\d{1,2}$/.test(hv) && WD_KO.indexOf(lab2) >= 0){
+      var num = parseInt(hv, 10);
+      if (num >= 1 && num <= 31) days.push({ num: num, wd: lab2, col: j2, hotel: '', date: dateStr(num, lab2) });
+    }
+  }
+  if (!days.length){
+    var fbWd = ['화','수','목','금','토'];
+    for (var k=0; k<5; k++) days.push({ num: k+1, wd: fbWd[k], col: k+1, hotel: '', date: dateStr(k+1, fbWd[k]) });
+  }
+  days.sort(function(a,b){ return a.col - b.col; });
+
+  /* 숙소 행: 마지막 행(푸터) 우선, 없으면 상단 3행에서 호텔명 추출 */
+  var last = rows[rows.length-1] || [];
+  var lastFilled = 0;
+  for (var f1=0; f1<days.length; f1++){ if (cellVal(last[days[f1].col]) !== '') lastFilled++; }
+  var footer = (timeOf(last[0]) === '' && lastFilled >= 2);
+  for (var d1=0; d1<days.length; d1++){
+    var dd = days[d1], hotel = '';
+    if (footer) hotel = cellVal(last[dd.col]);
+    if (!hotel){
+      for (var r1=headIdx+1; r1<Math.min(rows.length, headIdx+4); r1++){
+        var v1 = cellVal(rows[r1][dd.col]);
+        if (v1 && v1.length <= 60 && /호텔|에어비앤비|airbnb|료칸|게스트하우스|hostel/i.test(v1)){ hotel = v1; break; }
+      }
+    }
+    dd.hotel = hotel;
+  }
+  var hotelSet = {};
+  for (var h1=0; h1<days.length; h1++){ if (days[h1].hotel) hotelSet[normalize(days[h1].hotel)] = 1; }
+
+  /* 타임라인 항목 */
+  var skipRow = footer ? rows.length-1 : -1;
+  for (var r2=headIdx+1; r2<rows.length; r2++){
+    if (r2 === skipRow) continue;
+    var row = rows[r2] || [];
+    var time = timeOf(row[0]);
+    for (var d2=0; d2<days.length; d2++){
+      var day = days[d2];
+      var text = cellVal(row[day.col]);
+      if (!text) continue;
+      if (hotelSet[normalize(text)]) continue;
+      var lines = text.split('\n').map(function(s){ return s.trim(); }).filter(function(s){ return !!s; });
+      var title = stripTags(lines[0] || text);
+      if (time){
+        var ti = title.indexOf(time);
+        if (ti > 0 && ti <= 4 && !/[0-9A-Za-z가-힣]/.test(title.slice(0, ti))){
+          title = title.slice(ti + time.length).replace(/^[\s·,]+/, '');
+        }
+      }
+      var subLines = lines.slice(1).map(stripTags).filter(function(s){ return !!s; });
+      var place = findPlace(text);
+      var status = /보류/.test(text) ? 'hold' : (/\[완료\]|✅/.test(text) ? 'done' : 'active');
+      out.items.push({
+        id: 's:' + day.num + ':' + (time || 'nt') + ':' + hashKey(text),
+        kind: 'schedule',
+        day: day.num,
+        wd: day.wd,
+        date: day.date,
+        time: time,
+        tmin: toMin(time),
+        text: text,
+        title: title,
+        sub: subLines.join('\n'),
+        fixed: isFixed(text),
+        transit: startsWithTransit(text),
+        status: status,
+        place: place ? place.n : '',
+        lat: place ? place.lat : null,
+        lng: place ? place.lng : null
+      });
+    }
+  }
+
+  /* 위시리스트 열 (…싶은거) + 왼쪽 체크박스 */
+  var wishCols = [];
+  for (var wj=0; wj<cols.length; wj++){
+    var wl = cellVal(head[wj]) || (cols[wj] && cols[wj].label) || '';
+    if (/싶/.test(wl) && wj > 1) wishCols.push({ col: wj, chk: wj-1, cat: wishCat(wl) });
+  }
+  if (!wishCols.length){
+    wishCols = [
+      { col: 8,  chk: 7,  cat: '하고싶은거' },
+      { col: 11, chk: 10, cat: '먹고싶은거' },
+      { col: 14, chk: 13, cat: '사고싶은거' }
+    ];
+  }
+  var seen = {};
+  for (var r3=headIdx+1; r3<rows.length-(footer?1:0); r3++){
+    var row3 = rows[r3] || [];
+    for (var w2=0; w2<wishCols.length; w2++){
+      var wc = wishCols[w2];
+      var wtext = cellVal(row3[wc.col]);
+      if (!wtext || /^(하고|먹고|사고)\s*싶은거$/.test(wtext)) continue;
+      if (hotelSet[normalize(wtext)]) continue;
+      var wlines = wtext.split('\n').map(function(s){ return s.trim(); }).filter(function(s){ return !!s; });
+      var wid = 'w:' + wc.cat + ':' + hashKey(wtext);
+      if (seen[wid]) { seen[wid]++; wid += ':' + seen[wid]; } else { seen[wid] = 1; }
+      var wchk = row3[wc.chk] && row3[wc.chk].v === true;
+      var wplace = findPlace(wtext);
+      out.wish.push({
+        id: wid,
+        kind: 'wish',
+        cat: wc.cat,
+        day: 0,
+        wd: '',
+        date: null,
+        time: '',
+        tmin: -1,
+        text: wtext,
+        title: stripTags(wlines[0] || wtext),
+        sub: wlines.slice(1).map(stripTags).filter(function(s){ return !!s; }).join('\n'),
+        fixed: false,
+        status: wchk ? 'done' : (/보류/.test(wtext) ? 'hold' : 'active'),
+        place: wplace ? wplace.n : '',
+        lat: wplace ? wplace.lat : null,
+        lng: wplace ? wplace.lng : null
+      });
+    }
+  }
+
+  out.days = days;
+  return out;
+}
+
+var API = {
+  TRIP: TRIP, SHEET: SHEET, SHEET_EDIT: SHEET_EDIT, SHEET_JSONP: SHEET_JSONP,
+  FALLBACK_TABLE: FALLBACK_TABLE, PLACES: PLACES, BASES: BASES, WISH_META: WISH_META,
+  parseTable: parseTable, findPlace: findPlace, isFixed: isFixed, hashKey: hashKey,
+  HOURS: HOURS, hoursOf: hoursOf, openStatus: openStatus, jstNow: jstNow, hhmm: hhmm,
+  fmtRanges: fmtRanges, WD_SHORT: WD_SHORT,
+  distM: distM, walkMin: walkMin, fmtDist: fmtDist, gmapUrl: gmapUrl,
+  toMin: toMin, normalize: normalize, stripTags: stripTags, pad: pad, dateStr: dateStr, wishCat: wishCat
+};
+if (typeof window !== 'undefined') window.OSAKA = API;
+if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})();
+</script>
+<script id="ui">
+(function(){
+'use strict';
+var C = window.OSAKA;
+var LS_KEY = 'osakaTrip.v1';
+var APPS_CODE = "/**\n * ============================================================\n *  오사카 여행 대시보드(osaka-trip.html) ↔ Google Sheets 동기화\n * ============================================================\n *  · 앱에서 추가·보류·완료·삭제한 내용을 이 스크립트가 시트에 기록합니다.\n *  · 기록 위치: 아래 CONFIG.STATE_SHEET (기본 \"UI_장소관리\") 새 시트\n *    → 기존 \"여행일정\" 탭의 서식·타임라인은 절대 건드리지 않습니다.\n *  · doGet  : 앱이 상태를 읽어갈 때 (JSON / JSONP 모두 지원)\n *  · doPost : 앱이 변경을 보낼 때\n *\n *  [ 설치 ]\n *   1. 구글 시트 → 확장 프로그램 → Apps Script\n *   2. 기본 코드를 모두 지우고 이 파일 내용을 전부 붙여넣기 → 저장\n *   3. 배포 → 새 배포 → 유형 \"웹 앱\"\n *        · 실행 계정 : 나\n *        · 액세스     : 모든 사용자\n *      → 배포 → 웹앱 URL(…/exec) 복사\n *   4. 앱(osaka-trip.html) → ⚙️ 설정 → Apps Script 웹앱 URL에 붙여넣기 → 저장\n *   5. 코드를 수정했다면 배포 관리 → 수정 → 새 버전으로 다시 배포\n *\n *  ※ 시트를 여럿이 함께 쓰므로 동시 요청은 LockService로 한 줄씩 처리합니다.\n * ============================================================\n */\n\nvar CONFIG = {\n  // 여행 일정 스프레드시트 ID (시트 주소의 /d/.../edit 사이 값)\n  SPREADSHEET_ID: '16aD75zZt9DTYOxvaeLjtOkxgqf2S0MHk1VQZ1Scz0gA',\n\n  // 앱에서 쓴 내용을 쌓아 둘 시트 (없으면 자동 생성)\n  STATE_SHEET: 'UI_장소관리',\n\n  // 원본 타임라인 시트 (읽기 전용 확인용, 절대 수정하지 않음)\n  AGENDA_SHEET: '여행일정',\n\n  // 선택: 앱의 \"공유 토큰\"과 같은 값을 넣으면 그 토큰 없이는 거부합니다.\n  // 비워 두면 토큰 검사 없이 동작합니다.\n  TOKEN: '',\n\n  VERSION: '1.0.0'\n};\n\nvar HEADERS = [\n  'itemId', 'kind', 'status', 'day', 'time', 'title',\n  'category', 'memo', 'lat', 'lng', 'who', 'updatedAt', 'createdAt'\n];\nvar STATUSES = ['active', 'done', 'hold', 'deleted'];\nvar MAX_ACTIONS = 50;\n\n/* ============================================================\n *  GET — 앱이 상태를 읽어감 (mode=state | mode=ping)\n * ============================================================ */\nfunction doGet(e) {\n  var p = (e && e.parameter) || {};\n  var cb = callback_(p.callback);\n  try {\n    if (!authorized_(p.token)) throw new Error('unauthorized');\n    if (p.mode === 'ping') {\n      var ss0 = book_();\n      return out_({\n        ok: true,\n        version: CONFIG.VERSION,\n        spreadsheet: ss0.getName(),\n        sheets: ss0.getSheets().map(function (s) { return s.getName(); })\n      }, cb);\n    }\n    return out_({\n      ok: true,\n      version: CONFIG.VERSION,\n      updatedAt: new Date().toISOString(),\n      rows: readState_()\n    }, cb);\n  } catch (err) {\n    return out_({ ok: false, error: errMsg_(err) }, cb);\n  }\n}\n\n/* ============================================================\n *  POST — 앱이 변경을 보냄\n *  body: { token, who, actions:[ { action, itemId, kind, status, day,\n *           time, title, category, memo, lat, lng, updatedAt } ] }\n * ============================================================ */\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  var res;\n  try {\n    lock.waitLock(15000);\n    var body = parseBody_(e);\n    if (!authorized_(body.token)) throw new Error('unauthorized');\n\n    var actions = body.actions;\n    if (!Array.isArray(actions)) actions = [body];\n    if (!actions.length) throw new Error('no actions');\n    if (actions.length > MAX_ACTIONS) throw new Error('too many actions (max ' + MAX_ACTIONS + ')');\n\n    for (var i = 0; i < actions.length; i++) {\n      if (!actions[i].who && body.who) actions[i].who = clean_(body.who, 60);\n    }\n\n    var results = [];\n    for (var j = 0; j < actions.length; j++) {\n      results.push(applyAction_(actions[j]));\n    }\n    res = { ok: true, version: CONFIG.VERSION, handled: results.length, results: results };\n  } catch (err) {\n    res = { ok: false, error: errMsg_(err) };\n  } finally {\n    try { lock.releaseLock(); } catch (e2) {}\n  }\n  return out_(res);\n}\n\n/* ============================================================\n *  시트 반영\n * ============================================================ */\nfunction applyAction_(a) {\n  a = a || {};\n  var itemId = clean_(a.itemId, 120);\n  if (!itemId) throw new Error('itemId required');\n\n  var sh = stateSheet_();\n  var map = indexMap_(sh);\n  var rowNum = map[itemId] || 0;\n  var prev = rowNum ? readRow_(sh, rowNum) : null;\n\n  var kind = a.kind === 'custom' ? 'custom' : 'override';\n  if (prev && prev.kind === 'custom') kind = 'custom'; // 추가한 장소의 상태 변경은 같은 줄 유지\n\n  var status = STATUSES.indexOf(a.status) >= 0\n    ? a.status\n    : (prev ? prev.status : 'active');\n\n  var rec = {\n    itemId: itemId,\n    kind: kind,\n    status: status,\n    day: (a.day === '' || a.day === null || a.day === undefined)\n      ? (prev ? prev.day : '')\n      : clean_(a.day, 6),\n    time: clean_(a.time, 12) || (prev ? prev.time : ''),\n    title: clean_(a.title, 300) || (prev ? prev.title : ''),\n    category: clean_(a.category, 40) || (prev ? prev.category : ''),\n    memo: clean_(a.memo, 1000) || (prev ? prev.memo : ''),\n    lat: numOr_(a.lat, prev ? prev.lat : ''),\n    lng: numOr_(a.lng, prev ? prev.lng : ''),\n    who: clean_(a.who, 60) || (prev ? prev.who : ''),\n    updatedAt: clean_(a.updatedAt, 40) || new Date().toISOString(),\n    createdAt: prev ? prev.createdAt : new Date().toISOString()\n  };\n\n  if (rec.kind === 'custom' && !rec.title) throw new Error('title required for custom place');\n\n  if (rowNum) writeRow_(sh, rowNum, rec);\n  else sh.appendRow(toRow_(rec));\n\n  return { itemId: itemId, kind: rec.kind, status: rec.status };\n}\n\nfunction readState_() {\n  var sh = stateSheet_();\n  var last = sh.getLastRow();\n  if (last < 2) return [];\n  var values = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();\n  var rows = [];\n  for (var i = 0; i < values.length; i++) {\n    var r = values[i];\n    if (!r[0]) continue;\n    rows.push({\n      itemId: String(r[0]),\n      kind: String(r[1] || ''),\n      status: String(r[2] || ''),\n      day: r[3] === '' ? '' : String(r[3]),\n      time: String(r[4] || ''),\n      title: String(r[5] || ''),\n      category: String(r[6] || ''),\n      memo: String(r[7] || ''),\n      lat: r[8] === '' ? '' : r[8],\n      lng: r[9] === '' ? '' : r[9],\n      who: String(r[10] || ''),\n      updatedAt: r[11] instanceof Date ? r[11].toISOString() : String(r[11] || ''),\n      createdAt: r[12] instanceof Date ? r[12].toISOString() : String(r[12] || '')\n    });\n  }\n  return rows;\n}\n\n/* ============================================================\n *  시트 준비\n * ============================================================ */\nfunction book_() {\n  return SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);\n}\n\nfunction stateSheet_() {\n  var ss = book_();\n  var sh = ss.getSheetByName(CONFIG.STATE_SHEET);\n  if (!sh) sh = createStateSheet_(ss);\n  ensureHeader_(sh);\n  return sh;\n}\n\nfunction createStateSheet_(ss) {\n  var sh = ss.insertSheet(CONFIG.STATE_SHEET);\n  ensureHeader_(sh);\n  try {\n    sh.setFrozenRows(1);\n    sh.getRange(1, 1, 1, HEADERS.length)\n      .setFontWeight('bold')\n      .setBackground('#eef2f7')\n      .setVerticalAlignment('middle');\n    sh.setColumnWidth(1, 210);\n    sh.setColumnWidth(2, 80);\n    sh.setColumnWidth(3, 70);\n    sh.setColumnWidth(4, 45);\n    sh.setColumnWidth(5, 55);\n    sh.setColumnWidth(6, 320);\n    sh.setColumnWidth(7, 80);\n    sh.setColumnWidth(8, 320);\n    sh.getRange('L:M').setNumberFormat('@'); // ISO 문자열 그대로 보관\n  } catch (e) {}\n  return sh;\n}\n\nfunction ensureHeader_(sh) {\n  var first = sh.getRange(1, 1, 1, HEADERS.length).getValues()[0];\n  var same = true;\n  for (var i = 0; i < HEADERS.length; i++) {\n    if (String(first[i]) !== HEADERS[i]) { same = false; break; }\n  }\n  if (!same) {\n    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');\n  }\n}\n\nfunction indexMap_(sh) {\n  var map = {};\n  var last = sh.getLastRow();\n  if (last < 2) return map;\n  var ids = sh.getRange(2, 1, last - 1, 1).getValues();\n  for (var i = 0; i < ids.length; i++) {\n    var id = String(ids[i][0] || '');\n    if (id) map[id] = i + 2;\n  }\n  return map;\n}\n\nfunction readRow_(sh, rowNum) {\n  var v = sh.getRange(rowNum, 1, 1, HEADERS.length).getValues()[0];\n  return {\n    itemId: String(v[0] || ''), kind: String(v[1] || ''), status: String(v[2] || ''),\n    day: v[3] === '' ? '' : String(v[3]), time: String(v[4] || ''),\n    title: String(v[5] || ''), category: String(v[6] || ''), memo: String(v[7] || ''),\n    lat: v[8], lng: v[9], who: String(v[10] || ''),\n    updatedAt: String(v[11] || ''), createdAt: String(v[12] || '')\n  };\n}\n\nfunction writeRow_(sh, rowNum, rec) {\n  sh.getRange(rowNum, 1, 1, HEADERS.length).setValues([toRow_(rec)]);\n}\n\nfunction toRow_(rec) {\n  return [\n    rec.itemId, rec.kind, rec.status, rec.day, rec.time, rec.title,\n    rec.category, rec.memo, rec.lat, rec.lng, rec.who, rec.updatedAt, rec.createdAt\n  ];\n}\n\n/* ============================================================\n *  유틸\n * ============================================================ */\nfunction out_(obj, cb) {\n  var body = JSON.stringify(obj);\n  if (cb) {\n    return ContentService.createTextOutput(cb + '(' + body + ');')\n      .setMimeType(ContentService.MimeType.JAVASCRIPT);\n  }\n  return ContentService.createTextOutput(body)\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction callback_(name) {\n  name = String(name || '');\n  return /^[A-Za-z_$][A-Za-z0-9_$.]{0,60}$/.test(name) ? name : '';\n}\n\nfunction authorized_(token) {\n  if (!CONFIG.TOKEN) return true;\n  return String(token || '') === String(CONFIG.TOKEN);\n}\n\nfunction parseBody_(e) {\n  var raw = (e && e.postData && e.postData.contents) || '';\n  if (raw) {\n    var t = String(raw).replace(/^\\uFEFF/, '').trim();\n    if (t.charAt(0) === '{' || t.charAt(0) === '[') {\n      try { return JSON.parse(t); } catch (err) {}\n    }\n    // form-urlencoded 로 들어온 경우\n    var q = {};\n    t.split('&').forEach(function (pair) {\n      var i = pair.indexOf('=');\n      if (i > 0) {\n        q[decodeURIComponent(pair.slice(0, i))] =\n          decodeURIComponent(pair.slice(i + 1).replace(/\\+/g, ' '));\n      }\n    });\n    if (q.payload) { try { return JSON.parse(q.payload); } catch (err2) {} }\n    if (q.actions) { try { return { token: q.token, who: q.who, actions: JSON.parse(q.actions) }; } catch (err3) {} }\n    if (q.itemId) return q;\n  }\n  if (e && e.parameter) return e.parameter;\n  return {};\n}\n\nfunction clean_(v, max) {\n  if (v === null || v === undefined) return '';\n  var s = String(v).replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/g, '').trim();\n  if (max && s.length > max) s = s.slice(0, max);\n  return s;\n}\n\nfunction numOr_(v, fallback) {\n  if (v === '' || v === null || v === undefined) return fallback === undefined ? '' : fallback;\n  var n = Number(v);\n  if (!isFinite(n)) return fallback === undefined ? '' : fallback;\n  return n;\n}\n\nfunction errMsg_(err) {\n  return String((err && err.message) || err || 'error');\n}\n\n/* ============================================================\n *  시트 메뉴 (편의 기능)\n * ============================================================ */\nfunction onOpen() {\n  try {\n    SpreadsheetApp.getUi()\n      .createMenu('🗺️ 여행 앱')\n      .addItem('상태 시트 준비/확인', 'setupStateSheet')\n      .addItem('연결 상태 보기', 'showHealth')\n      .addToUi();\n  } catch (e) {}\n}\n\nfunction setupStateSheet() {\n  var sh = stateSheet_();\n  SpreadsheetApp.getUi().alert(\n    '준비 완료',\n    '시트 \"' + sh.getName() + '\" 에 앱의 추가·보류·완료·삭제 기록이 쌓입니다.\\n' +\n    '\"' + CONFIG.AGENDA_SHEET + '\" 탭은 수정하지 않습니다.',\n    SpreadsheetApp.getUi().ButtonSet.OK\n  );\n}\n\nfunction showHealth() {\n  var ss = book_();\n  var names = ss.getSheets().map(function (s) { return s.getName(); });\n  SpreadsheetApp.getUi().alert(\n    '연결 상태',\n    '스크립트 버전: ' + CONFIG.VERSION + '\\n' +\n    '스프레드시트: ' + ss.getName() + '\\n' +\n    '시트: ' + names.join(', ') + '\\n' +\n    '기록 줄 수: ' + Math.max(0, stateSheet_().getLastRow() - 1) + '\\n' +\n    '웹앱 배포: 배포 → 관리 → 배포에서 URL(…/exec) 확인',\n    SpreadsheetApp.getUi().ButtonSet.OK\n  );\n}\n";
+
+/* ---------------- 저장소 ---------------- */
+var ST = {
+  ov: {},            /* itemId -> {status, updatedAt} */
+  custom: [],        /* 사용자가 추가한 장소 */
+  loc: null,
+  filter: 'all',
+  sort: 'time',
+  scriptUrl: '',
+  token: '',
+  who: '',
+  pending: [],
+  sentAt: 0
+};
+
+function loadST(){
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      var o = JSON.parse(raw);
+      ['ov','custom','loc','filter','sort','scriptUrl','token','who','pending','sentAt'].forEach(function(k){
+        if (o[k] !== undefined && o[k] !== null) ST[k] = o[k];
+      });
+    }
+  } catch(e) {}
+  if (!ST.who) {
+    ST.who = 'iPhone-' + Math.random().toString(36).slice(2,6);
+  }
+  if (!Array.isArray(ST.pending)) ST.pending = [];
+  if (!ST.ov || typeof ST.ov !== 'object') ST.ov = {};
+  if (!Array.isArray(ST.custom)) ST.custom = [];
+}
+function persist(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch(e) {}
+}
+function storeOk(){
+  try { localStorage.setItem('osakaTrip.test','1'); localStorage.removeItem('osakaTrip.test'); return true; } catch(e){ return false; }
+}
+
+/* ---------------- 상태 ---------------- */
+var S = { days: [], items: [], wish: [], source: '', loadedAt: 0 };
+var map = null, layer = null, meLayer = null, mapReady = false, fitKey = '';
+var PICK = null, PICK_POS = null, markerById = {};
+var E = {};
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function nowIso(){ return new Date().toISOString(); }
+var toastTimer = null;
+var __now = { t: 0, v: null };
+function nowJst(){
+  if (!__now.v || Date.now() - __now.t > 30000){ __now.v = C.jstNow(); __now.t = Date.now(); }
+  return __now.v;
+}
+function isFoodType(t){ return t === '식당' || t === '카페' || t === '디저트'; }
+function statusBadge(st){
+  if (!st || st.kind === 'unknown') return '<span class="stbadge unk">⚪ 영업시간 확인 필요</span>';
+  var icon = st.kind === 'open' ? '🟢' : st.kind === 'soon' ? '🟡' : '🔴';
+  return '<span class="stbadge ' + st.kind + '">' + icon + ' ' + st.text + '</span>';
+}
+function shortStatus(st){
+  if (!st || st.kind === 'unknown') return '';
+  if (st.kind === 'open') return st.allDay ? '24시간' : '영업중 · ' + st.closeAt + ' 마감';
+  if (st.kind === 'soon') return (st.loPassed ? 'L.O. 지남 · ' : '곧 마감 · ') + (st.allDay ? '24시간' : st.closeAt + ' 마감');
+  return '영업 종료' + (st.detail ? ' · ' + st.detail.replace(' 오픈', ' 오픈') : '');
+}
+function toast(msg, isErr){
+  var t = $('toast');
+  t.textContent = msg;
+  t.className = 'on' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = ''; }, 2600);
+}
+
+/* ---------------- 동기화 상태 문구 ---------------- */
+function fmtClock(iso){
+  var d = iso ? new Date(iso) : new Date();
+  return (d.getMonth()+1) + '/' + d.getDate() + ' ' + C.pad(d.getHours()) + ':' + C.pad(d.getMinutes());
+}
+function renderSyncLine(){
+  var el = $('syncLine'), txt = $('syncText');
+  var cls = 'sync', parts = [];
+  if (S.source === 'sheet'){
+    parts.push('시트 최신 · ' + fmtClock(S.loadedAt));
+  } else if (S.source === 'fallback'){
+    cls += ' warn';
+    parts.push('오프라인 스냅샷');
+  } else {
+    parts.push('불러오는 중…');
+  }
+  if (ST.scriptUrl){
+    cls += ' ok';
+    parts.push(ST.pending.length ? '☁️ 전송 대기 ' + ST.pending.length : '☁️ 동기화 ON');
+  } else {
+    parts.push('로컬 저장');
+  }
+  el.className = cls;
+  txt.textContent = parts.join(' · ');
+}
+
+/* ---------------- 항목 병합 ---------------- */
+function ovOf(id){ return ST.ov[id] || null; }
+function effStatus(it){
+  var o = ovOf(it.id);
+  return o && o.status ? o.status : it.status;
+}
+function visible(it){ var s = effStatus(it); return s !== 'hold' && s !== 'deleted'; }
+function allSchedule(){
+  var arr = S.items.slice();
+  ST.custom.forEach(function(c){ if (c.day) arr.push(c); });
+  return arr.map(function(it){
+    var o = { };
+    for (var k in it) o[k] = it[k];
+    o.status = effStatus(it);
+    return o;
+  });
+}
+function allWish(){
+  var arr = S.wish.slice();
+  ST.custom.forEach(function(c){ if (!c.day) arr.push(c); });
+  return arr.map(function(it){
+    var o = { };
+    for (var k in it) o[k] = it[k];
+    o.status = effStatus(it);
+    return o;
+  });
+}
+
+/* ---------------- 거리 ---------------- */
+function distOf(it){
+  if (!ST.loc || it.lat == null || it.lng == null) return null;
+  return C.distM(ST.loc.lat, ST.loc.lng, it.lat, it.lng);
+}
+function sortedItems(list){
+  var out = list.slice();
+  if (ST.loc && ST.sort === 'dist'){
+    out.sort(function(a,b){
+      /* 이동(전철·버스) 항목은 '갈 곳' 추천에서 뒤로 */
+      var ta = a.transit ? 1 : 0, tb = b.transit ? 1 : 0;
+      if (ta !== tb) return ta - tb;
+      var da = distOf(a), db = distOf(b);
+      if (da == null && db == null) return (a.tmin||9999) - (b.tmin||9999);
+      if (da == null) return 1;
+      if (db == null) return -1;
+      return da - db;
+    });
+  } else {
+    out.sort(function(a,b){ return (a.tmin == null ? 99999 : a.tmin) - (b.tmin == null ? 99999 : b.tmin); });
+  }
+  return out;
+}
+
+/* ---------------- 필터 ---------------- */
+function todayNum(){
+  var now = new Date();
+  if (now.getFullYear() === C.TRIP.year && (now.getMonth()+1) === C.TRIP.month) return now.getDate();
+  return 0;
+}
+function renderFilters(){
+  var all = allSchedule(), wish = allWish();
+  var counts = {};
+  all.forEach(function(it){ if (visible(it)) counts[it.day] = (counts[it.day]||0) + 1; });
+  var wishN = wish.filter(function(w){ return w.status !== 'deleted'; }).length;
+  var holdN = all.filter(function(i){ var s=effStatus(i); return s==='hold'||s==='deleted'; }).length
+            + wish.filter(function(i){ var s=effStatus(i); return s==='hold'||s==='deleted'; }).length;
+  var tn = todayNum();
+  var html = '<button class="chip' + (ST.filter==='all'?' on':'') + '" data-f="all">전체 <span class="n">' + all.filter(visible).length + '</span></button>';
+  S.days.forEach(function(d){
+    var cls = 'chip';
+    if (ST.filter === 'd'+d.num) cls += ' on';
+    if (d.num === tn) cls += ' today';
+    html += '<button class="' + cls + '" data-f="d' + d.num + '">' + esc(d.date.label) + ' ' + esc(d.wd) + ' <span class="n">' + (counts[d.num]||0) + '</span></button>';
+  });
+  html += '<button class="chip' + (ST.filter==='wish'?' on':'') + '" data-f="wish">⭐ 위시 <span class="n">' + wishN + '</span></button>';
+  html += '<button class="chip' + (ST.filter==='hold'?' on':'') + '" data-f="hold">⏸️ 보류 <span class="n">' + holdN + '</span></button>';
+  $('filters').innerHTML = html;
+}
+
+/* ---------------- 카드 ---------------- */
+function gmapBtn(it){
+  return '<a class="act gmap" href="' + esc(C.gmapUrl(it)) + '" target="_blank" rel="noopener">구글 지도 ↗</a>';
+}
+function cardHtml(it, dist){
+  var st = it.status;
+  var cls = 'card';
+  if (it.fixed) cls += ' fixed';
+  if (st === 'done') cls += ' done';
+  var h = '<article class="' + cls + '" data-id="' + esc(it.id) + '" data-detail="' + esc(it.id) + '">';
+  h += '<div class="c-head">';
+  if (it.time) h += '<span class="c-time">' + esc(it.time) + '</span>';
+  h += it.fixed ? '<span class="badge fixed">🔒 고정</span>' : '<span class="badge place">📍 방문</span>';
+  if (st === 'done') h += '<span class="badge done">완료</span>';
+  h += '<span class="sp"></span>';
+  if (dist != null) h += '<span class="dist">' + C.fmtDist(dist) + ' · ' + C.walkMin(dist) + '분</span>';
+  h += '</div>';
+  h += '<p class="c-title">' + esc(it.title) + '</p>';
+  if (it.sub) h += '<p class="c-sub">' + esc(it.sub) + '</p>';
+  var stt = it.place ? C.openStatus(it.place, nowJst()) : null;
+  if (stt && stt.kind !== 'unknown'){
+    h += '<div class="c-meta"><span class="dotst ' + stt.kind + '"></span>' + esc(shortStatus(stt)) + '</div>';
+  }
+  h += '<div class="c-foot">';
+  h += '<button class="act" data-act="peek" data-id="' + esc(it.id) + '">🎯 지도</button>';
+  h += gmapBtn(it);
+  h += '<span class="sp"></span>';
+  h += '<button class="st' + (st==='done'?' on':'') + '" data-act="done" data-id="' + esc(it.id) + '" aria-label="방문완료">✅</button>';
+  h += '<button class="st" data-act="hold" data-id="' + esc(it.id) + '" aria-label="보류">⏸</button>';
+  h += '<button class="st" data-act="del" data-id="' + esc(it.id) + '" aria-label="삭제">🗑</button>';
+  h += '</div></article>';
+  return h;
+}
+
+function dayBlock(day, items){
+  var tn = todayNum();
+  var h = '<section class="day"><div class="day-h"><span class="d">' + esc(day.date.label) + '</span><span class="wd">' + esc(day.wd) + '</span>';
+  if (day.num === tn) h += '<span class="today-tag">오늘</span>';
+  h += '<span class="sp"></span>';
+  if (day.hotel) h += '<span class="hotel">🏨 ' + esc(day.hotel) + '</span>';
+  h += '</div>';
+  if (!items.length){
+    h += '<div class="empty" style="margin:8px 0 0"><b>비어 있는 날</b>＋ 장소 추가로 채워 보세요.</div>';
+  } else {
+    items.forEach(function(it){ h += cardHtml(it, distOf(it)); });
+  }
+  h += '</section>';
+  return h;
+}
+
+function renderList(){
+  var list = $('list'), title = $('listTitle'), cnt = $('listCount');
+  var f = ST.filter;
+  var html = '';
+
+  /* 정렬 토글 */
+  var seg = $('segSort'), info = $('sortInfo');
+  var showSort = ST.loc && (f === 'all' || f.indexOf('d') === 0);
+  seg.hidden = !showSort;
+  info.hidden = !showSort;
+  if (showSort){
+    seg.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-sort') === ST.sort); });
+    info.textContent = '📍 ' + (ST.loc.name || '선택한 위치') + ' 기준 · 도보 4.5km/h';
+  }
+
+  if (f === 'wish'){ title.textContent = '⭐ 위시리스트'; html = renderWish(); }
+  else if (f === 'hold'){ title.textContent = '⏸️ 보류·삭제함'; html = renderHold(); }
+  else {
+    var days = S.days.filter(function(d){ return f === 'all' || f === 'd' + d.num; });
+    var items = allSchedule().filter(function(it){ return visible(it) && (f === 'all' || it.day === +f.slice(1)); });
+    title.textContent = f === 'all' ? '전체 일정' : (days[0] ? days[0].date.full + ' 일정' : '일정');
+    cnt.textContent = items.length + '곳';
+    days.forEach(function(d){
+      var di = sortedItems(items.filter(function(it){ return it.day === d.num; }));
+      html += dayBlock(d, di);
+    });
+    if (!html){
+      html = '<div class="empty"><b>일정이 없어요</b>＋ 장소 추가로 넣어 보세요.</div>';
+    }
+  }
+  if (f === 'wish' || f === 'hold') cnt.textContent = '';
+  list.innerHTML = html;
+}
+
+function renderWish(){
+  var wish = allWish().filter(function(w){ return w.status !== 'deleted'; });
+  var order = ['하고싶은거','먹고싶은거','사고싶은거'];
+  var meta = C.WISH_META;
+  var html = '';
+  order.concat(Object.keys(wish.reduce(function(a,w){ if (order.indexOf(w.cat) < 0) a[w.cat]=1; return a; }, {}))).forEach(function(cat){
+    var arr = wish.filter(function(w){ return w.cat === cat; });
+    if (!arr.length) return;
+    var m = meta[cat] || {icon:'⭐', label:cat};
+    arr.sort(function(a,b){
+      if (ST.loc && ST.sort === 'dist'){
+        var da = distOf(a), db = distOf(b);
+        if (da == null && db == null) return 0;
+        if (da == null) return 1;
+        if (db == null) return -1;
+        return da - db;
+      }
+      return (a.status === 'done' ? 1 : 0) - (b.status === 'done' ? 1 : 0);
+    });
+    html += '<section class="wsec"><div class="wsec-h"><span class="t">' + m.icon + ' ' + esc(m.label) + '</span><span class="n">' + arr.filter(function(w){return w.status==='done';}).length + '/' + arr.length + '</span></div>';
+    arr.forEach(function(w){
+      var d = distOf(w);
+      html += '<div class="wrow' + (w.status==='done'?' done':'') + '" data-id="' + esc(w.id) + '" data-detail="' + esc(w.id) + '">';
+      html += '<button class="wchk" data-act="done" data-id="' + esc(w.id) + '" aria-label="방문완료">✓</button>';
+      html += '<div class="wbody"><div class="wt">' + esc(w.title) + '</div>';
+      if (w.sub) html += '<div class="ws">' + esc(w.sub) + '</div>';
+      if (d != null) html += '<div class="ws" style="color:var(--blue);font-weight:700">' + C.fmtDist(d) + ' · 도보 ' + C.walkMin(d) + '분</div>';
+      html += '</div><div class="wacts">';
+      html += '<a class="mini" href="' + esc(C.gmapUrl(w)) + '" target="_blank" rel="noopener" aria-label="지도">🗺️</a>';
+      html += '<button class="mini" data-act="hold" data-id="' + esc(w.id) + '" aria-label="보류">⏸️</button>';
+      html += '<button class="mini" data-act="del" data-id="' + esc(w.id) + '" aria-label="삭제">🗑️</button>';
+      html += '</div></div>';
+    });
+    html += '</section>';
+  });
+  if (!html) html = '<div class="empty"><b>위시리스트가 비었어요</b>시트 오른쪽 하고싶은거·먹고싶은거·사고싶은거 칸에 적으면 여기에 나와요.</div>';
+  return html;
+}
+
+function renderHold(){
+  var items = allSchedule().concat(allWish()).filter(function(it){
+    var s = effStatus(it);
+    return s === 'hold' || s === 'deleted';
+  });
+  if (!items.length){
+    return '<div class="empty"><b>보류·삭제한 항목 없음</b>카드의 ⏸ · 🗑 을 누르면 여기로 모입니다.</div>';
+  }
+  var html = '';
+  items.forEach(function(it){
+    var s = effStatus(it);
+    html += '<div class="wrow" data-id="' + esc(it.id) + '" data-detail="' + esc(it.id) + '">';
+    html += '<div class="wbody"><div class="wt">' + (s==='deleted'?'🗑️ ':s==='hold'?'⏸️ ':'') + esc(it.title) + '</div>';
+    html += '<div class="ws">' + (it.day ? (it.date ? esc(it.date.full) : '') + (it.time? ' · '+esc(it.time):'') : (it.cat || '위시')) + (s==='deleted' ? ' · 삭제됨' : ' · 보류') + '</div>';
+    html += '</div><div class="wacts"><button class="mini" data-act="restore" data-id="' + esc(it.id) + '" aria-label="복원" style="width:auto;padding:0 10px;font-size:12px;font-weight:700">복원</button></div></div>';
+  });
+  return html;
+}
+
+/* ---------------- 플로팅 상세 카드 ---------------- */
+var POP_ID = null;
+function detailHtml(it){
+  var showStatus = !!(it.place && !it.transit);
+  var st = showStatus ? C.openStatus(it.place, nowJst()) : null;
+  var dist = distOf(it);
+  var when = (it.day && it.date) ? (it.date.full + (it.time ? ' · ' + it.time : '')) : (it.cat || '위시리스트');
+  var h = '<div class="pop-h"><span class="pop-eye">' + esc(when) + '</span>';
+  if (it.fixed) h += '<span class="badge fixed">🔒 고정</span>';
+  h += '<button class="pop-x" data-pop-close aria-label="닫기">✕</button></div>';
+  h += '<h3 class="pop-title">' + esc(it.title) + '</h3>';
+  if (it.sub) h += '<p class="pop-sub">' + esc(it.sub) + '</p>';
+
+  if (showStatus){
+    h += '<div class="pop-status">' + statusBadge(st) + (st && st.detail ? '<span>' + esc(st.detail) + '</span>' : '') + '</div>';
+  }
+
+  var rows = '';
+  if (it.place && it.title.indexOf(it.place) < 0){
+    rows += '<div class="k">장소</div><div class="v">' + esc(it.place) + '</div>';
+  }
+  if (st && st.kind !== 'unknown'){
+    rows += '<div class="k">영업시간</div><div class="v">' + esc(C.fmtRanges(st.todayRanges)) + '</div>';
+    if (isFoodType(st.type)){
+      rows += '<div class="k">라스트오더</div><div class="v">' +
+        (st.loAt ? esc(st.loAt) + (st.loPassed ? ' (지남)' : '') : '미확인') + '</div>';
+    }
+    if (st.kind === 'closed' && st.detail) rows += '<div class="k">다음 영업</div><div class="v">' + esc(st.detail) + '</div>';
+  }
+  if (dist != null) rows += '<div class="k">현재 위치에서</div><div class="v">' + C.fmtDist(dist) + ' · 도보 ' + C.walkMin(dist) + '분</div>';
+  if (rows) h += '<div class="pop-rows">' + rows + '</div>';
+
+  var note = [];
+  if (st && st.note) note.push(st.note);
+  if (st && st.src) note.push('출처 ' + st.src);
+  if (note.length) h += '<div class="pop-note">' + esc(note.join(' · ')) + '</div>';
+
+  h += '<div class="pop-acts">';
+  h += '<a class="pb main" href="' + esc(C.gmapUrl(it)) + '" target="_blank" rel="noopener">구글 지도 열기</a>';
+  h += '<button class="pb" data-act="peek" data-id="' + esc(it.id) + '">🎯 지도</button>';
+  h += '<button class="pb ic' + (it.status === 'done' ? ' on' : '') + '" data-act="done" data-id="' + esc(it.id) + '" aria-label="방문완료">✅</button>';
+  h += '<button class="pb ic" data-act="hold" data-id="' + esc(it.id) + '" aria-label="보류">⏸</button>';
+  h += '<button class="pb ic" data-act="del" data-id="' + esc(it.id) + '" aria-label="삭제">🗑</button>';
+  h += '</div>';
+  return h;
+}
+function renderPop(){
+  if (!POP_ID) return;
+  var it = findAny(POP_ID);
+  if (!it){ closeDetail(); return; }
+  $('popBody').innerHTML = detailHtml(it);
+}
+var markerSel = null;
+function emphasizeMarker(id){
+  if (!mapReady) return;
+  if (markerSel && markerSel.id !== id){ try { markerSel.m.setStyle({ radius: 7, weight: 2 }); } catch (e) {} }
+  var m = markerById[id];
+  if (!m){ markerSel = null; return; }
+  try { m.setStyle({ radius: 10, weight: 3 }); m.bringToFront(); } catch (e) {}
+  markerSel = { id: id, m: m };
+}
+function openDetail(id){
+  var it = findAny(id);
+  if (!it) return;
+  POP_ID = id;
+  emphasizeMarker(id);
+  renderPop();
+  $('detailPop').classList.add('on');
+  document.body.classList.add('popOpen');
+  if (it.lat != null && mapReady && map){
+    var narrow = window.innerWidth < 720;
+    var size = map.getSize();
+    var padB = narrow ? Math.min(280, Math.round(size.y * 0.55)) : 70;
+    var padR = narrow ? 36 : Math.min(380, Math.round(size.x * 0.55));
+    try {
+      map.panInside([it.lat, it.lng], { paddingTopLeft: [30, 30], paddingBottomRight: [padR, padB], animate: true });
+    } catch (e) {}
+  }
+}
+function closeDetail(){
+  if (markerSel){ try { markerSel.m.setStyle({ radius: 7, weight: 2 }); } catch (e) {} markerSel = null; }
+  POP_ID = null;
+  document.body.classList.remove('popOpen');
+  $('detailPop').classList.remove('on');
+}
+function refreshPop(){
+  if (!POP_ID) return;
+  var it = findAny(POP_ID);
+  if (!it || it.status === 'hold' || it.status === 'deleted'){ closeDetail(); return; }
+  renderPop();
+}
+
+/* ---------------- 지도 ---------------- */
+var leafletTried = false;
+function ensureLeaflet(){
+  if (window.L) return Promise.resolve(true);
+  if (leafletTried) return Promise.resolve(!!window.L);
+  leafletTried = true;
+  var urls = [
+    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+    'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'
+  ];
+  return new Promise(function(resolve){
+    var i = 0;
+    (function next(){
+      if (i >= urls.length) return resolve(false);
+      var sc = document.createElement('script');
+      sc.src = urls[i++];
+      sc.onload = function(){ resolve(!!window.L); };
+      sc.onerror = next;
+      document.head.appendChild(sc);
+    })();
+  });
+}
+function ensureMap(){
+  if (mapReady) return true;
+  if (!window.L) return false;
+  try {
+    map = L.map('map', { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView([34.695, 135.500], 13);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+    }).addTo(map);
+    layer = L.layerGroup().addTo(map);
+    meLayer = L.layerGroup().addTo(map);
+    map.on('click', onMapClick);
+    mapReady = true;
+    return true;
+  } catch(e){ return false; }
+}
+function mapItems(){
+  var f = ST.filter, list;
+  if (f === 'wish') list = allWish().filter(function(w){ return w.status !== 'deleted' && w.lat != null; });
+  else if (f === 'hold') list = allSchedule().concat(allWish()).filter(function(i){ var s=effStatus(i); return (s==='hold'||s==='deleted') && i.lat != null; });
+  else list = allSchedule().filter(function(i){ return visible(i) && (f === 'all' || i.day === +f.slice(1)) && i.lat != null; });
+  return list;
+}
+function markerColor(it){
+  var s = it.status;
+  if (s === 'done') return '#cbd5e1';
+  if (s === 'hold' || s === 'deleted') return '#94a3b8';
+  return it.fixed ? '#7c3aed' : '#2563eb';
+}
+function renderMap(){
+  if (!ensureMap()) return;
+  layer.clearLayers();
+  markerById = {}; markerSel = null;
+  var list = mapItems();
+  var seen = {};
+  var pts = [];
+  list.forEach(function(it){
+    var key = it.lat.toFixed(5) + ',' + it.lng.toFixed(5);
+    var n = seen[key] || 0;
+    seen[key] = n + 1;
+    var jitter = n === 0 ? 0 : 0.00022 * (1 + Math.floor(n/3));
+    var angle = n * 2.399;
+    var lat = it.lat + Math.sin(angle) * jitter;
+    var lng = it.lng + Math.cos(angle) * jitter;
+    var m = L.circleMarker([lat, lng], {
+      radius: 7, weight: 2, color: '#ffffff', opacity: .95, fillColor: markerColor(it), fillOpacity: 1
+    });
+    m.on('click', function(){ openDetail(it.id); highlightCard(it.id); });
+    m.addTo(layer);
+    markerById[it.id] = m;
+    pts.push([it.lat, it.lng]);
+  });
+
+  meLayer.clearLayers();
+  if (ST.loc){
+    L.circleMarker([ST.loc.lat, ST.loc.lng], { radius: 9, weight: 3, color: '#ffffff', fillColor: '#e5484d', fillOpacity: 1 })
+      .bindPopup('<b>현재 위치</b><div class="muted">' + esc(ST.loc.name || '') + '</div>').addTo(meLayer);
+    L.circle([ST.loc.lat, ST.loc.lng], { radius: 180, color:'#e5484d', weight:1, fillColor:'#e5484d', fillOpacity:.08 }).addTo(meLayer);
+  }
+
+  var key = ST.filter + '|' + list.length;
+  if (!ST.loc && pts.length && key !== fitKey){
+    fitKey = key;
+    /* 가장 밀집한 구역(오사카)에 맞춰 확대 */
+    var best = null;
+    pts.forEach(function(p){
+      var n = 0;
+      for (var i=0;i<pts.length;i++){ if (Math.abs(pts[i][0]-p[0]) < .5 && Math.abs(pts[i][1]-p[1]) < .5) n++; }
+      if (!best || n > best.n) best = { p: p, n: n };
+    });
+    var sel = pts.filter(function(p){ return Math.abs(p[0]-best.p[0]) < .5 && Math.abs(p[1]-best.p[1]) < .5; });
+    try { map.fitBounds(L.latLngBounds(sel), { padding: [26, 26], maxZoom: 16 }); } catch(e) {}
+  }
+  setTimeout(function(){ if (map) map.invalidateSize(); }, 60);
+}
+
+/* 핀 ↔ 카드 양방향 연동 */
+function highlightCard(id){
+  var nodes = document.querySelectorAll('[data-id]');
+  var el = null;
+  for (var i=0;i<nodes.length;i++){ if (nodes[i].getAttribute('data-id') === id){ el = nodes[i]; break; } }
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.add('hl');
+  clearTimeout(el.__hlTimer);
+  el.__hlTimer = setTimeout(function(){ el.classList.remove('hl'); }, 2200);
+}
+function focusOnMap(id){
+  var it = findAny(id);
+  if (!it) return;
+  if (!ensureMap()){ toast('지도를 불러오지 못했어요', true); return; }
+  if (it.lat == null || it.lng == null){ toast('좌표가 없는 장소예요 — 구글 지도로 열어 주세요', true); return; }
+  if (map) map.flyTo([it.lat, it.lng], 16, { duration: .55 });
+  openDetail(id);
+}
+function onMapClick(e){
+  var lat = +e.latlng.lat.toFixed(6), lng = +e.latlng.lng.toFixed(6);
+  if (PICK){ PICK_POS = { lat: lat, lng: lng }; PICK = null; endPick(true); return; }
+  if (map && map._popup){ map.closePopup(); return; }
+  setLocation({ lat: lat, lng: lng, name: '지도에서 선택한 지점', id: '' });
+  toast('현재 위치를 이 지점으로 설정했어요');
+}
+
+/* ---------------- 위치 ---------------- */
+function renderLoc(){
+  var lab = $('locLab');
+  if (ST.loc){
+    lab.innerHTML = esc(ST.loc.name || '선택한 위치') + '<small>' + ST.loc.lat.toFixed(4) + ', ' + ST.loc.lng.toFixed(4) + ' 기준</small>';
+    $('btnLoc').classList.add('on');
+  } else {
+    lab.innerHTML = '현재 위치 없음<small>아래 거점을 누르거나 지도를 탭하세요</small>';
+    $('btnLoc').classList.remove('on');
+  }
+  var bw = $('basewrap');
+  if (!bw.dataset.built){
+    var h = '';
+    C.BASES.forEach(function(b){
+      h += '<button class="base" data-base="' + b.id + '">📍 ' + esc(b.name) + '</button>';
+    });
+    bw.innerHTML = h;
+    bw.dataset.built = '1';
+  }
+  bw.querySelectorAll('.base').forEach(function(b){
+    var id = b.getAttribute('data-base');
+    b.classList.toggle('on', !!(ST.loc && ST.loc.id === id));
+  });
+}
+function setLocation(loc){
+  ST.loc = loc;
+  ST.sort = 'dist';
+  persist();
+  fitKey = '';
+  renderLoc(); renderFilters(); renderList(); renderMap();
+  refreshPop();
+  if (mapReady && map && map) map.flyTo([loc.lat, loc.lng], 15, { duration: .6 });
+}
+
+/* ---------------- 액션 ---------------- */
+function findAny(id){
+  var arr = allSchedule().concat(allWish());
+  for (var i=0;i<arr.length;i++){ if (arr[i].id === id) return arr[i]; }
+  return null;
+}
+function setStatus(id, status, silent){
+  ST.ov[id] = { status: status, updatedAt: nowIso() };
+  persist();
+  renderFilters(); renderList(); renderMap();
+  if (silent) return;
+  if (status === 'done') toast('✅ 방문완료로 표시했어요');
+  else if (status === 'hold') toast('⏸️ 보류함으로 옮겼어요 — 보류 탭에서 되살릴 수 있어요');
+  else if (status === 'deleted') toast('🗑️ 목록에서 지웠어요 — 보류 탭에서 되살릴 수 있어요');
+  else toast('되살렸어요');
+}
+function payloadFor(it, action, status){
+  return {
+    action: action,
+    itemId: it.id,
+    kind: it.kind === 'custom' ? 'custom' : 'override',
+    status: status,
+    day: it.day || '',
+    time: it.time || '',
+    title: it.title || '',
+    category: it.cat || (it.fixed ? '고정' : '방문'),
+    memo: it.sub || '',
+    lat: it.lat != null ? it.lat : '',
+    lng: it.lng != null ? it.lng : '',
+    updatedAt: nowIso()
+  };
+}
+function act(id, action){
+  var it = findAny(id);
+  if (!it) return;
+  if (action === 'peek'){ focusOnMap(id); refreshPop(); return; }
+  if (action === 'restore'){ setStatus(id, 'active'); push([payloadFor(it,'status','active')]); return; }
+  if (action === 'done'){ var s = it.status === 'done' ? 'active' : 'done'; setStatus(id, s); push([payloadFor(it,'status',s)]); return; }
+  if (action === 'hold'){ setStatus(id, 'hold'); push([payloadFor(it,'status','hold')]); return; }
+  if (action === 'del'){ setStatus(id, 'deleted'); push([payloadFor(it,'status','deleted')]); return; }
+}
+
+/* ---------------- Apps Script 동기화 ---------------- */
+var flushing = false;
+function basisUrl(u){
+  return String(u||'').replace(/\s+/g,'').replace(/\?.*$/,'');
+}
+function push(actions){
+  if (!ST.scriptUrl) return;
+  actions.forEach(function(a){ a.who = ST.who; a.updatedAt = a.updatedAt || nowIso(); });
+  ST.pending = ST.pending.concat(actions);
+  persist(); renderSyncLine();
+  flush();
+}
+function flush(){
+  if (!ST.scriptUrl || !ST.pending.length || flushing) return;
+  flushing = true;
+  var batch = ST.pending.slice(0, 20);
+  var body = JSON.stringify({ token: ST.token || '', who: ST.who, actions: batch });
+  var p;
+  try {
+    p = fetch(ST.scriptUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body
+    });
+  } catch(e){ p = Promise.reject(e); }
+  p.then(function(){
+    ST.pending = ST.pending.slice(batch.length);
+    ST.sentAt = Date.now();
+    persist(); renderSyncLine();
+    setTimeout(function(){ pullState(true); }, 3500);
+  }).catch(function(){
+    renderSyncLine();
+    toast('시트 전송에 실패했어요 — 나중에 다시 시도합니다', true);
+  }).then(function(){
+    flushing = false;
+    if (ST.pending.length) setTimeout(flush, 700);
+  });
+}
+function jsonp(url, timeout){
+  return new Promise(function(resolve, reject){
+    var name = '__osakaState' + Math.random().toString(36).slice(2, 8);
+    var done = false;
+    var sc = document.createElement('script');
+    function clean(){
+      if (sc.parentNode) sc.parentNode.removeChild(sc);
+      try { delete window[name]; } catch(e){ window[name] = undefined; }
+    }
+    window[name] = function(data){ if (done) return; done = true; clean(); resolve(data); };
+    sc.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'callback=' + name + '&t=' + Date.now();
+    sc.onerror = function(){ if (done) return; done = true; clean(); reject(new Error('network')); };
+    document.head.appendChild(sc);
+    setTimeout(function(){ if (done) return; done = true; clean(); reject(new Error('timeout')); }, timeout || 12000);
+  });
+}
+function pullState(verify){
+  if (!ST.scriptUrl) return Promise.resolve(null);
+  var url = basisUrl(ST.scriptUrl) + '?mode=state';
+  if (ST.token) url += '&token=' + encodeURIComponent(ST.token);
+  return jsonp(url).then(function(res){
+    if (!res || res.ok === false) throw new Error((res && res.error) || 'bad response');
+    applyRemote(res);
+    setSetStatus('good', '☁️ 시트와 연결됨 · ' + (res.rows ? res.rows.length : 0) + '건 동기화');
+    return res;
+  }).catch(function(e){
+    if (verify) setSetStatus('bad', '⚠️ 동기화 확인 실패 — URL·배포 액세스를 확인하세요');
+    return null;
+  });
+}
+function applyRemote(res){
+  var rows = res.rows || [];
+  var remoteOv = {}, customs = [];
+  rows.forEach(function(r){
+    if (!r || !r.itemId) return;
+    if (r.status) remoteOv[r.itemId] = { status: r.status, updatedAt: r.updatedAt || '' };
+    if (r.kind === 'custom' && r.title) customs.push(customFromRow(r));
+  });
+  Object.keys(remoteOv).forEach(function(id){
+    var a = remoteOv[id], b = ST.ov[id];
+    if (!b || String(b.updatedAt || '') < String(a.updatedAt || '')) ST.ov[id] = a;
+  });
+  customs.forEach(function(c){
+    var idx = -1;
+    for (var i=0;i<ST.custom.length;i++){ if (ST.custom[i].id === c.id){ idx = i; break; } }
+    if (idx < 0) ST.custom.push(c);
+    else if (String(c.updatedAt || '') > String(ST.custom[idx].updatedAt || '')) ST.custom[idx] = c;
+  });
+  persist(); renderFilters(); renderList(); renderMap(); renderSyncLine();
+}
+function customFromRow(r){
+  var day = r.day === '' || r.day == null ? 0 : parseInt(r.day, 10);
+  if (isNaN(day)) day = 0;
+  var time = r.time || '';
+  return {
+    id: r.itemId,
+    kind: 'custom',
+    day: day,
+    wd: '',
+    date: day ? C.dateStr(day, (S.days.filter(function(d){return d.num===day;})[0] || {}).wd || '') : null,
+    time: time,
+    tmin: C.toMin(time),
+    text: (r.title || '') + '\n' + (r.memo || ''),
+    title: r.title || '',
+    sub: r.memo || '',
+    cat: r.category || '기타',
+    fixed: false,
+    status: r.status || 'active',
+    place: '',
+    lat: r.lat === '' || r.lat == null ? null : +r.lat,
+    lng: r.lng === '' || r.lng == null ? null : +r.lng,
+    updatedAt: r.updatedAt || '',
+    createdAt: r.createdAt || ''
+  };
+}
+
+/* ---------------- 시트 로드 ---------------- */
+function loadSheet(){
+  return new Promise(function(resolve, reject){
+    var done = false;
+    window.__osakaSheet = function(data){
+      if (done) return; done = true;
+      try {
+        var t = data && data.table;
+        if (!t) throw new Error('no table');
+        var parsed = C.parseTable(t);
+        if (!parsed.items.length) throw new Error('empty');
+        S.days = parsed.days; S.items = parsed.items; S.wish = parsed.wish;
+        S.source = 'sheet'; S.loadedAt = Date.now();
+        resolve(S);
+      } catch(e){ reject(e); }
+    };
+    var sc = document.createElement('script');
+    sc.src = C.SHEET_JSONP + '&t=' + Date.now();
+    sc.onerror = function(){ if (done) return; done = true; reject(new Error('network')); };
+    document.head.appendChild(sc);
+    setTimeout(function(){ if (done) return; done = true; reject(new Error('timeout')); }, 12000);
+  });
+}
+function refreshSheet(manual){
+  if (manual) toast('시트에서 최신 일정을 불러오는 중…');
+  return loadSheet().then(function(){
+    $('banner').className = 'banner';
+    fitKey = '';
+    renderAll();
+    if (manual) toast('시트 최신 내용으로 새로고침했어요');
+  }).catch(function(){
+    if (manual) toast('시트를 불러오지 못했어요 — 내장 스냅샷을 사용합니다', true);
+    if (S.source !== 'sheet'){
+      S.source = 'fallback';
+      $('banner').textContent = '시트에 연결하지 못했어요. 내장된 최신 스냅샷을 보여주는 중입니다. (편집 내용은 이 폰에 저장돼요)';
+      $('banner').className = 'banner on';
+      renderAll();
+    }
+  });
+}
+
+/* ---------------- 렌더 ---------------- */
+function renderAll(){
+  renderSyncLine();
+  renderFilters();
+  renderList();
+  renderLoc();
+  renderMap();
+}
+
+/* ---------------- 장소 추가 ---------------- */
+function openSheet(id){ $(id).classList.add('on'); document.body.style.overflow = 'hidden'; }
+function closeSheet(id){ $(id).classList.remove('on'); document.body.style.overflow = ''; }
+function openAdd(){
+  $('fName').value = '';
+  $('fTime').value = '';
+  $('fMemo').value = '';
+  $('fCat').value = '관광';
+  var opts = S.days.map(function(d){ return '<option value="' + d.num + '">' + esc(d.date.full) + '</option>'; }).join('');
+  opts += '<option value="wish">⭐ 위시리스트</option>';
+  var sel = $('fDay');
+  sel.innerHTML = opts;
+  if (ST.filter.indexOf('d') === 0) sel.value = ST.filter.slice(1);
+  PICK = null; PICK_POS = null;
+  updatePickInfo(null);
+  $('saveHint').textContent = ST.scriptUrl ? '☁️ 시트에도 함께 기록됩니다' : '이 폰에만 저장됩니다 (⚙️에서 시트 연동을 켤 수 있어요)';
+  openSheet('sheetAdd');
+  setTimeout(function(){ try { $('fName').focus(); } catch(e){} }, 250);
+}
+function updatePickInfo(p){
+  if (p) $('pickInfo').innerHTML = '📍 지정됨: ' + p.lat.toFixed(5) + ', ' + p.lng.toFixed(5) + ' · 다시 찍으려면 버튼을 누르세요';
+  else $('pickInfo').textContent = '지정하지 않으면 이름으로 구글 지도 검색 링크가 만들어집니다.';
+  $('btnPickMap').textContent = p ? '🗺️ 위치 다시 찍기' : '🗺️ 지도에서 위치 찍기';
+}
+function startPick(){
+  if (!mapReady && !ensureMap()){ toast('지도가 없어 위치를 찍을 수 없어요', true); return; }
+  closeSheet('sheetAdd');
+  PICK = { on: true };
+  $('pickbar').classList.add('on');
+  $('mapsec').classList.add('big');
+  $('mapsec').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (map) setTimeout(function(){ map.invalidateSize(); }, 200);
+}
+function endPick(saved){
+  $('pickbar').classList.remove('on');
+  PICK = null;
+  if (saved && PICK_POS) updatePickInfo(PICK_POS);
+  openSheet('sheetAdd');
+}
+function savePlace(){
+  var name = $('fName').value.trim();
+  if (!name){ toast('장소 이름을 입력해 주세요', true); $('fName').focus(); return; }
+  var dayVal = $('fDay').value;
+  var day = dayVal === 'wish' ? 0 : parseInt(dayVal, 10) || 0;
+  var time = $('fTime').value || '';
+  var cat = $('fCat').value;
+  var memo = $('fMemo').value.trim();
+  var pos = PICK_POS;
+  var dayMeta = null;
+  S.days.forEach(function(d){ if (d.num === day) dayMeta = d; });
+  var id = 'c:' + C.hashKey(name + '|' + day + '|' + time + '|' + Date.now()) + ':' + Date.now().toString(36).slice(-4);
+  var wcat = (cat === '식당' || cat === '카페') ? '먹고싶은거' : (cat === '쇼핑' ? '사고싶은거' : '하고싶은거');
+  var item = {
+    id: id,
+    kind: 'custom',
+    day: day,
+    wd: dayMeta ? dayMeta.wd : '',
+    date: day ? C.dateStr(day, dayMeta ? dayMeta.wd : '') : null,
+    time: time,
+    tmin: C.toMin(time),
+    text: name + '\n' + memo,
+    title: name,
+    sub: memo,
+    cat: day ? cat : wcat,
+    fixed: false,
+    status: 'active',
+    place: '',
+    lat: pos ? pos.lat : null,
+    lng: pos ? pos.lng : null,
+    updatedAt: nowIso(),
+    createdAt: nowIso()
+  };
+  ST.custom.push(item);
+  ST.filter = day ? 'd' + day : 'wish';
+  persist();
+  push([payloadFor(item, 'add', 'active')]);
+  closeSheet('sheetAdd');
+  PICK_POS = null;
+  fitKey = '';
+  renderFilters(); renderList(); renderMap();
+  toast('추가했어요' + (ST.scriptUrl ? ' · 시트에 기록 중' : ''));
+}
+
+/* ---------------- 설정 ---------------- */
+function setSetStatus(kind, text){
+  var el = $('setStatus');
+  el.className = 'okline' + (kind === 'good' ? ' good' : kind === 'bad' ? ' bad' : '');
+  $('setStatusText').textContent = text;
+}
+function openSettings(){
+  $('fScriptUrl').value = ST.scriptUrl || '';
+  $('fToken').value = ST.token || '';
+  $('codeBox').textContent = APPS_CODE;
+  $('buildLine').textContent = 'osaka-trip.html · 로컬 저장 ' + (storeOk() ? '가능' : '불가(시크릿 모드일 수 있어요)');
+  if (ST.scriptUrl){
+    setSetStatus('', '☁️ 연결 확인 중…');
+    pullState(false);
+  } else {
+    setSetStatus('', '로컬 저장 모드 — 시트에 기록하지 않습니다');
+  }
+  openSheet('sheetSet');
+}
+function pushSnapshot(){
+  var acts = [];
+  ST.custom.forEach(function(c){
+    if (c.status === 'deleted') return;
+    acts.push(payloadFor(c, 'add', c.status || 'active'));
+  });
+  Object.keys(ST.ov).forEach(function(id){
+    var o = ST.ov[id];
+    if (!o || !o.status) return;
+    var it = findAny(id);
+    if (it && it.kind === 'custom') return;
+    acts.push({
+      action: 'status', itemId: id, kind: 'override', status: o.status,
+      day: it ? it.day : '', time: it ? it.time : '', title: it ? it.title : '',
+      updatedAt: o.updatedAt || nowIso()
+    });
+  });
+  if (acts.length){
+    push(acts);
+    toast('이 폰에 있던 편집 ' + acts.length + '건을 시트로 보냅니다');
+  }
+}
+function saveScript(){
+  var wasEmpty = !ST.scriptUrl;
+  var u = basisUrl($('fScriptUrl').value);
+  if (u && !/^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec$/.test(u)){
+    toast('…/exec 로 끝나는 웹앱 URL을 넣어 주세요', true);
+    return;
+  }
+  ST.scriptUrl = u;
+  ST.token = $('fToken').value.trim();
+  persist();
+  renderSyncLine();
+  if (u){
+    setSetStatus('', '☁️ 연결 확인 중…');
+    pullState(false).then(function(r){
+      if (!r) setSetStatus('bad', '⚠️ 연결 실패 — 배포 액세스가 "모든 사용자"인지 확인하세요');
+      else {
+        setSetStatus('good', '✅ 연결됨 — 이제 추가·보류·완료·삭제가 시트에 기록됩니다');
+        flush();
+        if (wasEmpty && !ST.pending.length) pushSnapshot();
+      }
+    });
+  } else {
+    setSetStatus('', '로컬 저장 모드 — 시트에 기록하지 않습니다');
+  }
+  toast(u ? '웹앱 URL을 저장했어요' : '로컬 저장 모드로 바꿨어요');
+}
+function copyCode(){
+  var txt = APPS_CODE;
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('코드를 복사했어요'); } catch(e){ toast('복사가 안 되면 코드를 길게 눌러 선택하세요', true); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast('코드를 복사했어요'); }, fallback);
+  } else fallback();
+}
+
+/* ---------------- 부팅 ---------------- */
+function buildFallback(){
+  try {
+    var parsed = C.parseTable(C.FALLBACK_TABLE);
+    S.days = parsed.days; S.items = parsed.items; S.wish = parsed.wish;
+    S.source = 'fallback'; S.loadedAt = Date.now();
+  } catch(e){
+    S.source = 'fallback';
+  }
+}
+function initEvents(){
+  $('filters').addEventListener('click', function(e){
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    ST.filter = b.getAttribute('data-f');
+    ST.sort = ST.loc ? 'dist' : 'time';
+    persist(); fitKey = '';
+    renderFilters(); renderList(); renderMap();
+  });
+  $('list').addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]');
+    if (b){ e.preventDefault(); act(b.getAttribute('data-id'), b.getAttribute('data-act')); return; }
+    if (e.target.closest('a')) return;
+    var c = e.target.closest('[data-detail]');
+    if (c) openDetail(c.getAttribute('data-detail'));
+  });
+  $('detailPop').addEventListener('click', function(e){
+    if (e.target.closest('[data-pop-close]')){ closeDetail(); return; }
+    var a = e.target.closest('[data-act]');
+    if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    act(a.getAttribute('data-id'), a.getAttribute('data-act'));
+    refreshPop();
+  });
+  document.addEventListener('click', function(e){
+    if (!POP_ID) return;
+    if (e.target.closest('#detailPop')) return;
+    if (e.target.closest('[data-detail]')) return;
+    if (e.target.closest('.leaflet-container')) return;
+    closeDetail();
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDetail(); });
+  $('segSort').addEventListener('click', function(e){
+    var b = e.target.closest('button');
+    if (!b) return;
+    ST.sort = b.getAttribute('data-sort');
+    persist(); renderList();
+  });
+  $('basewrap').addEventListener('click', function(e){
+    var b = e.target.closest('.base');
+    if (!b) return;
+    var id = b.getAttribute('data-base');
+    C.BASES.forEach(function(x){
+      if (x.id === id) setLocation({ lat: x.lat, lng: x.lng, name: x.name, id: x.id });
+    });
+  });
+  $('btnLoc').addEventListener('click', function(){
+    if (ST.loc){ ST.loc = null; ST.sort = 'time'; persist(); fitKey = ''; renderLoc(); renderFilters(); renderList(); renderMap(); refreshPop(); toast('현재 위치를 해제했어요'); return; }
+    if (!navigator.geolocation){ toast('이 브라우저는 위치 기능을 지원하지 않아요', true); return; }
+    toast('GPS 위치 확인 중…');
+    navigator.geolocation.getCurrentPosition(function(pos){
+      setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude, name: '내 GPS 위치', id: 'gps' });
+      toast('현재 위치를 불러왔어요');
+    }, function(err){
+      toast(err && err.code === 1 ? '위치 권한이 꺼져 있어요 — 거점 버튼이나 지도를 탭해 주세요' : '위치를 찾지 못했어요 — 거점 버튼을 써 주세요', true);
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 120000 });
+  });
+  $('btnRefresh').addEventListener('click', function(){ refreshSheet(true); });
+  $('syncLine').addEventListener('click', function(){ refreshSheet(true); });
+  $('btnSyncNow').addEventListener('click', function(){
+    if (!ST.scriptUrl){ toast('⚙️에서 Apps Script 웹앱 URL을 먼저 넣어 주세요', true); openSettings(); return; }
+    flush();
+    pullState(true).then(function(r){ toast(r ? '시트와 동기화했어요' : '동기화 실패 — ⚙️ 설정을 확인하세요', !r); });
+  });
+  $('btnMapBig').addEventListener('click', function(){
+    var big = $('mapsec').classList.toggle('big');
+    this.textContent = big ? '축소' : '확대';
+    if (map) setTimeout(function(){ map.invalidateSize(); }, 220);
+  });
+  $('btnAdd').addEventListener('click', openAdd);
+  $('btnPickMap').addEventListener('click', startPick);
+  $('btnPickCancel').addEventListener('click', function(){ endPick(false); });
+  $('btnSavePlace').addEventListener('click', savePlace);
+  $('btnSaveScript').addEventListener('click', saveScript);
+  $('btnTestScript').addEventListener('click', function(){
+    var u = basisUrl($('fScriptUrl').value);
+    if (!u){ setSetStatus('bad', '웹앱 URL을 먼저 넣어 주세요'); return; }
+    setSetStatus('', '연결 확인 중…');
+    var url = u + '?mode=ping' + ($('fToken').value.trim() ? '&token=' + encodeURIComponent($('fToken').value.trim()) : '');
+    jsonp(url, 12000).then(function(r){
+      if (r && r.ok) setSetStatus('good', '✅ 연결됨 · ' + (r.spreadsheet || '시트') + (r.sheets ? ' · ' + r.sheets.join(', ') : ''));
+      else setSetStatus('bad', '⚠️ 응답 오류: ' + ((r && r.error) || '알 수 없음'));
+    }).catch(function(){
+      setSetStatus('bad', '⚠️ 연결 실패 — 배포 액세스가 "모든 사용자"인지, URL이 …/exec인지 확인하세요');
+    });
+  });
+  $('btnCopyCode').addEventListener('click', copyCode);
+  $('btnResetLocal').addEventListener('click', function(){
+    if (!confirm('이 폰에 저장된 편집 내용을 모두 지울까요? (시트는 그대로예요)')) return;
+    try { localStorage.removeItem(LS_KEY); } catch(e) {}
+    location.reload();
+  });
+  document.querySelectorAll('[data-close]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var p = el.closest('.sheet');
+      if (!p) return;
+      if (p.id === 'sheetAdd'){ PICK = null; $('pickbar').classList.remove('on'); }
+      closeSheet(p.id);
+    });
+  });
+  $('btnSettings').addEventListener('click', openSettings);
+
+  window.addEventListener('online', function(){ if (ST.pending.length) flush(); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible' && Date.now() - S.loadedAt > 120000){ refreshSheet(false); }
+  });
+}
+
+function boot(){
+  loadST();
+  buildFallback();
+  if (!storeOk()){
+    var sw = $('storeWarn');
+    sw.textContent = '이 화면에서는 자동 저장이 제한될 수 있어요. 편집이 사라지면 브라우저(Safari)에서 다시 열어 주세요.';
+    sw.className = 'banner on';
+  }
+  E.list = $('list');
+  initEvents();
+  renderAll();
+  if (!ensureMap()){
+    $('map').innerHTML = '<div class="maperr">🗺️ 지도 불러오는 중…</div>';
+    ensureLeaflet().then(function(ok){
+      if (ok){
+        $('map').innerHTML = '';
+        mapReady = false;
+        renderMap();
+      } else {
+        $('map').innerHTML = '<div class="maperr">🗺️ 지도를 불러오지 못했어요.<br>인터넷 연결을 확인한 뒤 새로고침해 주세요.<br>거리·정렬·목록은 그대로 쓸 수 있어요.</div>';
+      }
+    });
+  }
+  var tn = todayNum();
+  if (tn && S.days.some(function(d){ return d.num === tn; }) && (!ST.filter || ST.filter === 'all')){
+    ST.filter = 'd' + String(tn);
+  }
+  renderFilters(); renderList(); renderMap();
+  refreshSheet(false).then(function(){
+    if (ST.scriptUrl) pullState(false).then(function(){ flush(); });
+    else flush();
+  });
+  if (ST.scriptUrl && ST.pending.length) flush();
+}
+try { boot(); } catch(err){ console.error(err); }
+
+if (typeof window !== 'undefined' && window.__OSAKA_TEST__){
+  window.__OSAKA_UI__ = {
+    ST: ST, S: S, renderList: renderList, renderFilters: renderFilters, renderHold: renderHold,
+    setLocation: setLocation, act: act, savePlace: savePlace, openAdd: openAdd,
+    applyRemote: applyRemote, customFromRow: customFromRow, cardHtml: cardHtml,
+    payloadFor: payloadFor, focusOnMap: focusOnMap, highlightCard: highlightCard, renderMap: renderMap,
+    detailHtml: detailHtml, openDetail: openDetail, closeDetail: closeDetail, refreshPop: refreshPop,
+    statusBadge: statusBadge, nowJst: nowJst, closeSheet: closeSheet, openSettings: openSettings
+  };
+}
+})();
+</script>
+</body>
+</html>
